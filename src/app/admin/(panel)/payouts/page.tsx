@@ -40,6 +40,7 @@ export default async function AdminPayoutsPage({
     { data: allMembers },
     { data: transactions },
     { data: projectInstallments },
+    { data: projectTasks },
   ] = await Promise.all([
     supabase
       .from("payouts")
@@ -70,6 +71,10 @@ export default async function AdminPayoutsPage({
       .from("project_installments")
       .select("project_id")
       .eq("status", "active"),
+    supabase
+      .from("tasks")
+      .select("project_id, status")
+      .not("project_id", "is", null),
   ]);
 
   const expenseByProject = new Map<string, ProjectExpenseRow[]>();
@@ -92,6 +97,14 @@ export default async function AdminPayoutsPage({
     (projectInstallments ?? []).map((i) => String(i.project_id))
   );
 
+  const incompleteTasksByProject = new Map<string, number>();
+  for (const task of projectTasks ?? []) {
+    if (!task.project_id) continue;
+    if (task.status === "completed" || task.status === "cancelled") continue;
+    const key = String(task.project_id);
+    incompleteTasksByProject.set(key, (incompleteTasksByProject.get(key) ?? 0) + 1);
+  }
+
   return (
     <PayoutsClient
       payouts={(payouts ?? []).map((p) => ({
@@ -109,6 +122,7 @@ export default async function AdminPayoutsPage({
         created_at: p.created_at,
         kas_optional_amount: Number(p.kas_optional_amount || 0),
         expense_deducted: payoutExpenseAmount(p),
+        incomplete_tasks: p.project_id ? incompleteTasksByProject.get(String(p.project_id)) ?? 0 : 0,
       }))}
       payoutMembers={(payoutMembers ?? []).map((pm) => ({
         id: pm.id,

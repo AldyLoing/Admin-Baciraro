@@ -14,7 +14,39 @@ export async function PATCH(req: NextRequest) {
   }
 
   const supabase = createAdminClient();
-  const { data: before } = await supabase.from("payouts").select("*").eq("id", id).single();
+  const { data: before, error: beforeErr } = await supabase.from("payouts").select("*").eq("id", id).single();
+  if (beforeErr || !before) {
+    return NextResponse.json({ error: beforeErr?.message ?? "Payout tidak ditemukan." }, { status: 404 });
+  }
+
+  if (status === "paid" && !before.finalized_at) {
+    return NextResponse.json(
+      { error: "Isi total riil pendapatan dulu sebelum menandai payout dibayar." },
+      { status: 400 }
+    );
+  }
+
+  if (status === "paid" && before.project_id) {
+    const { data: projectTasks, error: tasksErr } = await supabase
+      .from("tasks")
+      .select("title, status")
+      .eq("project_id", before.project_id);
+    if (tasksErr) {
+      return NextResponse.json({ error: "Gagal memeriksa tugas project: " + tasksErr.message }, { status: 500 });
+    }
+    const incomplete = (projectTasks ?? []).filter(
+      (task) => task.status !== "completed" && task.status !== "cancelled"
+    );
+    if (incomplete.length > 0) {
+      const names = incomplete.slice(0, 3).map((task) => `"${task.title}"`).join(", ");
+      const suffix = incomplete.length > 3 ? `, +${incomplete.length - 3} lainnya` : "";
+      return NextResponse.json(
+        { error: `Payout belum bisa dibayar. ${incomplete.length} tugas project belum selesai: ${names}${suffix}.` },
+        { status: 400 }
+      );
+    }
+  }
+
   const { data: payout, error: updErr } = await supabase
     .from("payouts")
     .update({ status })
@@ -24,13 +56,6 @@ export async function PATCH(req: NextRequest) {
 
   if (updErr || !payout) {
     return NextResponse.json({ error: updErr?.message ?? "Gagal update status." }, { status: 400 });
-  }
-
-  if (status === "paid" && !payout.finalized_at) {
-    return NextResponse.json(
-      { error: "Isi total riil pendapatan dulu sebelum menandai payout dibayar." },
-      { status: 400 }
-    );
   }
 
   let expenseRecorded = false;

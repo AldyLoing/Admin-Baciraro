@@ -45,14 +45,14 @@ export default function ProjectStatusActions({ projectId, currentStatus, isAdmin
             <button
               onClick={() => changeStatus("completed")}
               disabled={updating}
-              className={`${btnBase} border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10`}
+              className={`${btnBase} border-emerald-500/30 text-ok hover:bg-emerald-500/10`}
             >
               Tandai Selesai
             </button>
             <button
               onClick={() => changeStatus("paid")}
               disabled={updating}
-              className={`${btnBase} border-green-500/40 text-green-400 hover:bg-green-500/10`}
+              className={`${btnBase} border-green-500/40 text-ok hover:bg-green-500/10`}
             >
               Tandai Dibayar
             </button>
@@ -63,14 +63,14 @@ export default function ProjectStatusActions({ projectId, currentStatus, isAdmin
             <button
               onClick={() => changeStatus("paid")}
               disabled={updating}
-              className={`${btnBase} border-green-500/40 text-green-400 hover:bg-green-500/10`}
+              className={`${btnBase} border-green-500/40 text-ok hover:bg-green-500/10`}
             >
               Tandai Dibayar
             </button>
             <button
               onClick={() => changeStatus("active")}
               disabled={updating}
-              className={`${btnBase} border-white/10 text-white/50 hover:bg-white/5`}
+              className={`${btnBase} border-line text-ink-2 hover:bg-surface-2`}
             >
               Aktifkan
             </button>
@@ -80,14 +80,14 @@ export default function ProjectStatusActions({ projectId, currentStatus, isAdmin
           <button
             onClick={() => changeStatus("active")}
             disabled={updating}
-            className={`${btnBase} border-white/10 text-white/50 hover:bg-white/5`}
+            className={`${btnBase} border-line text-ink-2 hover:bg-surface-2`}
           >
             Aktifkan
           </button>
         )}
       </div>
-      {updating && <span className="text-xs text-white/55">Menyimpan...</span>}
-      {error && <span className="text-xs text-red-400">{error}</span>}
+      {updating && <span className="text-xs text-ink-2">Menyimpan...</span>}
+      {error && <span className="text-xs text-bad">{error}</span>}
     </div>
   );
 }

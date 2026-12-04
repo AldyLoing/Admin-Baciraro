@@ -11,7 +11,7 @@ export default function Card({
   children: React.ReactNode;
 } & React.HTMLAttributes<HTMLElement>) {
   return (
-    <Tag className={cn("min-w-0 rounded-2xl border border-line bg-surface p-5", className)} {...rest}>
+    <Tag className={cn("min-w-0 rounded-2xl border border-line bg-surface p-6", className)} {...rest}>
       {children}
     </Tag>
   );

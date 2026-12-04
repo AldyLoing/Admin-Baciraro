@@ -34,48 +34,48 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#070707] px-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-canvas px-4 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-96 h-96 bg-brand/10 rounded-full blur-3xl -translate-y-32 translate-x-32" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#C44A3A]/10 rounded-full blur-3xl translate-y-32 -translate-x-32" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand/10 rounded-full blur-3xl translate-y-32 -translate-x-32" />
 
       <div className="w-full max-w-md relative z-10">
-        <div className="bg-[#141414] border border-white/10 rounded-2xl shadow-2xl p-8">
+        <div className="bg-surface border border-line rounded-2xl shadow-2xl p-8">
           <div className="flex flex-col items-center mb-8">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#C44A3A] to-brand flex items-center justify-center mb-4 shadow-lg shadow-orange-500/20">
-              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 rounded-2xl bg-brand flex items-center justify-center mb-4 shadow-lg shadow-orange-500/20">
+              <svg className="w-8 h-8 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-white">Admin Baciraro</h1>
-            <p className="text-sm text-white/50 mt-1">Masuk untuk mengelola panel admin</p>
+            <h1 className="text-2xl font-bold text-ink">Admin Baciraro</h1>
+            <p className="text-sm text-ink-2 mt-1">Masuk untuk mengelola panel admin</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Email atau Username</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Email atau Username</label>
               <input
                 type="text"
                 autoComplete="username"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="aldyloing atau email Anda"
-                className="w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition"
+                className="w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Password</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Password</label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition"
+                className="w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition"
               />
             </div>
 
             {error && (
-              <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2.5">
+              <div className="text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2.5">
                 {error}
               </div>
             )}
@@ -92,7 +92,7 @@ export default function AdminLoginPage() {
           <a
             href="/download/baciraro-admin.apk"
             download
-            className="mt-5 flex items-center justify-center gap-1.5 text-sm text-white/50 hover:text-brand-ink transition"
+            className="mt-5 flex items-center justify-center gap-1.5 text-sm text-ink-2 hover:text-brand-ink transition"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -100,8 +100,8 @@ export default function AdminLoginPage() {
             Unduh Aplikasi untuk Android
           </a>
 
-          <div className="mt-6 pt-6 border-t border-white/10">
-            <a href="/" className="text-sm text-white/50 hover:text-brand-ink transition flex items-center justify-center gap-1">
+          <div className="mt-6 pt-6 border-t border-line">
+            <a href="/" className="text-sm text-ink-2 hover:text-brand-ink transition flex items-center justify-center gap-1">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>

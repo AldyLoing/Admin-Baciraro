@@ -19,9 +19,9 @@ type ContributionRow = {
 };
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition";
 const selectCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition";
 
 type Template = {
   id: string;
@@ -138,24 +138,24 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
       <div className="mb-8">
         <button
           onClick={() => router.push("/admin/projects")}
-          className="text-sm text-white/50 hover:text-brand-ink transition flex items-center gap-1 mb-3"
+          className="text-sm text-ink-2 hover:text-brand-ink transition flex items-center gap-1 mb-3"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           Kembali
         </button>
-        <h1 className="text-2xl font-bold text-white">Tambah Project Baru</h1>
-        <p className="text-white/50 mt-1">Tentukan nilai project dan persentase kontribusi kontributor.</p>
+        <h1 className="text-2xl font-bold text-ink">Tambah Project Baru</h1>
+        <p className="text-ink-2 mt-1">Tentukan nilai project dan persentase kontribusi kontributor.</p>
       </div>
 
       {templates.length > 0 && (
-        <div className="bg-surface rounded-xl border border-white/10 p-4 mb-6">
+        <div className="bg-surface rounded-xl border border-line p-4 mb-6">
           <div className="flex items-center gap-3">
             <svg className="w-5 h-5 text-brand-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span className="text-sm text-white/70">Gunakan Template:</span>
+            <span className="text-sm text-ink-2">Gunakan Template:</span>
             <div className="flex flex-wrap gap-2">
               {templates.map((t) => (
                 <button
@@ -187,10 +187,10 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-surface rounded-xl border border-white/10 p-6 space-y-4">
-          <h2 className="font-semibold text-white">Informasi Project</h2>
+        <div className="bg-surface rounded-xl border border-line p-6 space-y-4">
+          <h2 className="font-semibold text-ink">Informasi Project</h2>
           <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">Nama Project *</label>
+            <label className="block text-sm font-medium text-ink-2 mb-1">Nama Project *</label>
             <input
               type="text"
               value={name}
@@ -200,7 +200,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">Nama Klien</label>
+            <label className="block text-sm font-medium text-ink-2 mb-1">Nama Klien</label>
             <input
               type="text"
               value={clientName}
@@ -210,7 +210,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">Deskripsi</label>
+            <label className="block text-sm font-medium text-ink-2 mb-1">Deskripsi</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -221,7 +221,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Nilai Total (Rp) <span className="text-white/55">· opsional</span></label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Nilai Total (Rp) <span className="text-ink-2">· opsional</span></label>
               <input
                 type="number"
                 min="0"
@@ -232,7 +232,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Status</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Status</label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
@@ -246,11 +246,11 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
           </div>
         </div>
 
-        <div className="bg-surface rounded-xl border border-white/10 p-6">
+        <div className="bg-surface rounded-xl border border-line p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-semibold text-white">Kontribusi Bagi Hasil</h2>
-              <p className="text-xs text-white/50 mt-0.5">
+              <h2 className="font-semibold text-ink">Kontribusi Bagi Hasil</h2>
+              <p className="text-xs text-ink-2 mt-0.5">
                 Kontributor boleh dari anggota maupun orang luar (isikan nama). Persen wajib dari awal dan totalnya{" "}
                 <span className="font-semibold text-brand-ink">100%</span>. Nominal opsional — bisa diisi belakangan;
                 pembagian tetap berdasar persen. Kas Baciraro otomatis 10%.
@@ -270,7 +270,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
               <button
                 type="button"
                 onClick={addExternalRow}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/20 text-white/70 text-sm font-medium hover:bg-white/5 transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-line-2 text-ink-2 text-sm font-medium hover:bg-surface-2 transition"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -281,14 +281,14 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
           </div>
 
           {rows.length === 0 ? (
-            <div className="text-center py-8 text-white/55 border border-dashed border-white/20 rounded-lg text-sm">
+            <div className="text-center py-8 text-ink-2 border border-dashed border-line-2 rounded-lg text-sm">
               Belum ada kontributor. Project boleh berjalan tanpa kontributor; klik &quot;Anggota&quot; untuk memilih
               dari tim atau &quot;Orang Luar&quot; untuk kontributor di luar anggota.
             </div>
           ) : (
             <div className="space-y-3">
               {rows.map((row, index) => (
-                <div key={index} className="flex flex-col gap-2 bg-white/[0.03] border border-white/5 rounded-lg p-3">
+                <div key={index} className="flex flex-col gap-2 bg-surface-2 border border-line-soft rounded-lg p-3">
                   <div className="flex items-center gap-3">
                     <div className="flex-1">
                       {row.type === "member" ? (
@@ -325,7 +325,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
                           placeholder="%"
                           className={inputCls}
                         />
-                        <span className="ml-2 text-white/50 text-sm">%</span>
+                        <span className="ml-2 text-ink-2 text-sm">%</span>
                       </div>
                     </div>
                     <div className="w-40">
@@ -341,7 +341,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
                     <button
                       type="button"
                       onClick={() => removeRow(index)}
-                      className="p-2 text-white/55 hover:text-red-400 transition"
+                      className="p-2 text-ink-2 hover:text-bad transition"
                       aria-label="Hapus"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -364,7 +364,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
           {rows.length > 0 && (
             <div
               className={`mt-4 flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium ${
-                totalPercent === 100 ? "bg-emerald-500/10 text-emerald-400" : "bg-brand/10 text-brand-ink"
+                totalPercent === 100 ? "bg-emerald-500/10 text-ok" : "bg-brand/10 text-brand-ink"
               }`}
             >
               <span>Total kontribusi</span>
@@ -374,7 +374,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
         </div>
 
         {error && (
-          <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">
+          <div className="text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">
             {error}
           </div>
         )}
@@ -390,7 +390,7 @@ export default function ProjectForm({ members, templates = [] }: { members: Memb
           <button
             type="button"
             onClick={() => router.push("/admin/projects")}
-            className="px-6 py-3 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+            className="px-6 py-3 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
           >
             Batal
           </button>

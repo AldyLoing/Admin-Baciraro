@@ -199,6 +199,15 @@ src/
 └── utils/supabase/                   # Supabase clients
 ```
 
+## Tampilan & tema
+
+- Token warna ada di `src/app/globals.css` (`--bc-*`): terang di `:root`, gelap di `[data-theme="dark"]`.
+- Tema bawaan diatur di `src/lib/theme.ts` (`DEFAULT_THEME`). Pilihan pengguna disimpan di `localStorage` kunci `baciraro-theme`.
+- Navigasi (5 ruang dan sub-menunya) diatur di `src/lib/admin/nav.ts`.
+- Fase project dihitung di `src/lib/admin/phase.ts` dan tidak disimpan di database. Tes: `npx -y tsx@4 --test src/lib/admin/phase.test.ts`.
+- Jalankan `node scripts/redesign/check-raw-colors.mjs` sebelum merge; hasilnya harus "Bersih".
+- Jangan menulis warna hex atau `text-white/xx` langsung di komponen. Pakai token (`text-ink`, `bg-surface`, `border-line`, dan seterusnya).
+
 ## License
 
 Private — Baciraro Internal Use Only.

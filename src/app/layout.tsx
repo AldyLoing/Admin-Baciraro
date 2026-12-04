@@ -1,14 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Archivo } from "next/font/google";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { AdminAuthProvider } from "@/lib/admin-auth-context";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Baciraro Admin",
@@ -39,7 +36,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${jakarta.variable} h-full font-sans antialiased`}>
+    <html lang="id" className={`${archivo.variable} h-full font-sans antialiased`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body className="min-h-screen">
         <ServiceWorkerRegister />
         <AdminAuthProvider>{children}</AdminAuthProvider>

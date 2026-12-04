@@ -98,13 +98,13 @@ export default function FeedbackHost() {
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby={view.body ? "confirm-body" : undefined}
-            className="w-full max-w-md rounded-2xl border border-line-2 bg-[#18181b] p-6 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-line-2 bg-surface p-6 shadow-2xl"
           >
             <div className="flex gap-4">
               <span
                 className={cn(
                   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-                  view.danger ? "bg-[#2e1414] text-bad" : "bg-brand-soft text-brand-ink"
+                  view.danger ? "bg-bad-soft text-bad" : "bg-brand-soft text-brand-ink"
                 )}
               >
                 <Icon name="warning" className="h-5 w-5" strokeWidth={2} />
@@ -153,7 +153,7 @@ export default function FeedbackHost() {
                 type="button"
                 aria-label="Tutup notifikasi"
                 onClick={() => dismissToast(t.id)}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 hover:bg-white/10"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-ink-2 hover:bg-surface-sunk"
               >
                 <Icon name="close" className="h-4 w-4" strokeWidth={2} />
               </button>

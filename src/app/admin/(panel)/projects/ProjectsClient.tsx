@@ -26,10 +26,10 @@ type Props = {
 
 const statusLabel: Record<string, string> = { active: "Aktif", completed: "Selesai", paid: "Dibayar", archived: "Diarsipkan" };
 const statusColor: Record<string, string> = {
-  active: "bg-blue-500/10 text-blue-400",
-  completed: "bg-emerald-500/10 text-emerald-400",
+  active: "bg-blue-500/10 text-info",
+  completed: "bg-emerald-500/10 text-ok",
   paid: "bg-green-600 text-white",
-  archived: "bg-white/10 text-white/50",
+  archived: "bg-surface-sunk text-ink-2",
 };
 
 const PER_PAGE = 15;
@@ -111,8 +111,8 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
     <div className="max-w-6xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Project & Bagi Hasil</h1>
-          <p className="text-white/50 mt-1">Kelola project, kontribusi anggota, dan pembagian hasil.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Project & Bagi Hasil</h1>
+          <p className="text-ink-2 mt-1">Kelola project, kontribusi anggota, dan pembagian hasil.</p>
         </div>
         {isAdmin && (
           <Link
@@ -130,7 +130,7 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
       <div className="flex flex-wrap flex-col sm:flex-row gap-2 mb-6">
         {(["all", "active", "completed", "paid", "archived"] as const).map((s) => (
           <button key={s} onClick={() => { setStatusFilter(s); setPage(1); }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${statusFilter === s ? "bg-brand text-on-brand" : "bg-surface border border-white/10 text-white/60 hover:bg-white/5"}`}>
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${statusFilter === s ? "bg-brand text-on-brand" : "bg-surface border border-line text-ink-2 hover:bg-surface-2"}`}>
             {s === "all" ? "Semua" : statusLabel[s]}
           </button>
         ))}
@@ -138,8 +138,8 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
       </div>
 
       {paginated.length === 0 ? (
-        <div className="bg-surface rounded-xl border border-dashed border-white/20 p-16 text-center">
-          <p className="text-white/55">Belum ada project.</p>
+        <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center">
+          <p className="text-ink-2">Belum ada project.</p>
           {isAdmin && (
             <Link href="/admin/projects/new" className="text-brand-ink text-sm font-medium hover:underline mt-2 inline-block">
               + Tambah project pertama
@@ -148,11 +148,11 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
         </div>
       ) : (
         <>
-          <div className="bg-surface rounded-xl border border-white/10 overflow-hidden">
+          <div className="bg-surface rounded-xl border border-line overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs uppercase tracking-wider text-white/50 border-b border-white/10">
+                  <tr className="text-left text-xs uppercase tracking-wider text-ink-2 border-b border-line">
                     <th className="px-5 py-3 font-medium">Project</th>
                     <th className="px-5 py-3 font-medium">Klien</th>
                     <th className="px-5 py-3 font-medium">Nilai</th>
@@ -162,36 +162,36 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
                     <th className="px-5 py-3 font-medium text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-line-soft">
                   {paginated.map((project) => {
                     const attCount = project.attachments?.length ?? attachments[project.id]?.length ?? 0;
                     return (
                     <Fragment key={project.id}>
-                    <tr className="hover:bg-white/5 transition">
+                    <tr className="hover:bg-surface-2 transition">
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
-                          <Link href={`/admin/projects/${project.id}`} className="font-medium text-white hover:text-brand-ink transition">
+                          <Link href={`/admin/projects/${project.id}`} className="font-medium text-ink hover:text-brand-ink transition">
                             {project.name}
                           </Link>
                           {isAdmin && attCount > 0 && (
                             <button onClick={() => toggleAttachments(project.id)}
-                              className="text-xs bg-white/5 text-white/55 px-1.5 py-0.5 rounded-full hover:bg-white/10 transition">
+                              className="text-xs bg-surface-2 text-ink-2 px-1.5 py-0.5 rounded-full hover:bg-surface-sunk transition">
                               📎 {attCount}
                             </button>
                           )}
                         </div>
                       </td>
-                      <td className="px-5 py-4 text-white/50">{project.client_name || "-"}</td>
-                      <td className="px-5 py-4 font-semibold text-white">{formatRupiah(project.total_value)}</td>
+                      <td className="px-5 py-4 text-ink-2">{project.client_name || "-"}</td>
+                      <td className="px-5 py-4 font-semibold text-ink">{formatRupiah(project.total_value)}</td>
                       <td className="px-5 py-4">
                         {project.total_value > 0 ? (
                           project.sisa_tagihan && project.sisa_tagihan > 0 ? (
                             <span className="text-brand-ink font-medium">{formatRupiah(project.sisa_tagihan)}</span>
                           ) : (
-                            <span className="text-emerald-400 text-xs font-medium">Lunas</span>
+                            <span className="text-ok text-xs font-medium">Lunas</span>
                           )
                         ) : (
-                          <span className="text-white/55">-</span>
+                          <span className="text-ink-2">-</span>
                         )}
                       </td>
                       <td className="px-5 py-4">
@@ -199,7 +199,7 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
                           {statusLabel[project.status] ?? project.status}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-white/50">{formatDate(project.created_at)}</td>
+                      <td className="px-5 py-4 text-ink-2">{formatDate(project.created_at)}</td>
                       <td className="px-5 py-4 text-right">
                         <div className="inline-flex flex-col items-end gap-2">
                           <ProjectStatusActions
@@ -210,7 +210,7 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
                           <div className="flex items-center gap-2">
                             {isAdmin && (
                               <button onClick={() => toggleAttachments(project.id)}
-                                className="text-white/55 hover:text-brand-ink transition p-1" title="Lampiran">
+                                className="text-ink-2 hover:text-brand-ink transition p-1" title="Lampiran">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                                 </svg>
@@ -233,27 +233,27 @@ export default function ProjectsClient({ projects, isAdmin }: Props) {
                       <tr key={`${project.id}-att`}>
                         <td colSpan={7} className="px-5 py-3 bg-field">
                           <div className="space-y-2">
-                            <p className="text-xs font-semibold text-white/50 uppercase">Lampiran</p>
+                            <p className="text-xs font-semibold text-ink-2 uppercase">Lampiran</p>
                             <div className="space-y-1">
                               {(attachments[project.id] ?? []).map((att, i) => (
-                                <div key={i} className="flex items-center gap-3 text-sm bg-surface rounded-lg px-3 py-2 border border-white/10">
-                                  <svg className="w-4 h-4 text-white/55" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div key={i} className="flex items-center gap-3 text-sm bg-surface rounded-lg px-3 py-2 border border-line">
+                                  <svg className="w-4 h-4 text-ink-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                   </svg>
-                                  <span className="text-white">{att.name}</span>
+                                  <span className="text-ink">{att.name}</span>
                                   {att.url && <a href={att.url} target="_blank" rel="noopener noreferrer" className="text-brand-ink text-xs hover:underline">Buka</a>}
-                                  <button onClick={() => removeAttachment(project.id, i)} className="ml-auto text-white/55 hover:text-red-400 transition text-xs">Hapus</button>
+                                  <button onClick={() => removeAttachment(project.id, i)} className="ml-auto text-ink-2 hover:text-bad transition text-xs">Hapus</button>
                                 </div>
                               ))}
                               {(attachments[project.id] ?? []).length === 0 && (
-                                <p className="text-xs text-white/55">Belum ada lampiran.</p>
+                                <p className="text-xs text-ink-2">Belum ada lampiran.</p>
                               )}
                             </div>
                             <div className="flex flex-col sm:flex-row gap-2">
-                              <input value={attachName} onChange={(e) => setAttachName(e.target.value)} placeholder="Nama file" className="flex-1 px-3 py-2 rounded-lg border border-white/10 bg-field text-white text-sm placeholder:text-white/55 focus:border-brand outline-none" />
-                              <input value={attachUrl} onChange={(e) => setAttachUrl(e.target.value)} placeholder="URL (opsional)" className="flex-1 px-3 py-2 rounded-lg border border-white/10 bg-field text-white text-sm placeholder:text-white/55 focus:border-brand outline-none" />
+                              <input value={attachName} onChange={(e) => setAttachName(e.target.value)} placeholder="Nama file" className="flex-1 px-3 py-2 rounded-lg border border-line bg-field text-ink text-sm placeholder:text-ink-2 focus:border-brand outline-none" />
+                              <input value={attachUrl} onChange={(e) => setAttachUrl(e.target.value)} placeholder="URL (opsional)" className="flex-1 px-3 py-2 rounded-lg border border-line bg-field text-ink text-sm placeholder:text-ink-2 focus:border-brand outline-none" />
                               <button onClick={() => addAttachment(project.id)} disabled={attachLoading === project.id}
-                                className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-50">
+                                className="px-4 py-2 rounded-lg bg-brand text-on-brand text-sm font-medium hover:opacity-90 transition disabled:opacity-50">
                                 {attachLoading === project.id ? "..." : "+ Tambah"}
                               </button>
                             </div>

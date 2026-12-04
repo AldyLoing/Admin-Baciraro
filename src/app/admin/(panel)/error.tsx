@@ -14,7 +14,7 @@ export default function PanelError({
 }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center py-24 text-center">
-      <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#2e1414] text-bad">
+      <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-bad-soft text-bad">
         <Icon name="warning" className="h-6 w-6" strokeWidth={2} />
       </span>
       <h1 className="text-xl font-bold text-ink">Halaman gagal dimuat</h1>

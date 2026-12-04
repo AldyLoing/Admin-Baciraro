@@ -32,42 +32,42 @@ type Props = {
 };
 
 const tooltipStyle = {
-  backgroundColor: "#1a1a1a",
-  border: "1px solid rgba(255,255,255,0.1)",
+  backgroundColor: "var(--bc-surface)",
+  border: "1px solid var(--bc-line-2)",
   borderRadius: 8,
   fontSize: 12,
-  color: "#fafafa",
+  color: "var(--bc-ink)",
 };
 
 function ExpenseList({ data, colors }: { data: KategoriRow[]; colors: string[] }) {
   const total = data.reduce((s, d) => s + d.value, 0);
   if (total === 0) {
     return (
-      <div className="bg-surface rounded-xl border border-white/10 p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Expense by Kategori</h2>
-        <div className="h-[260px] flex items-center justify-center text-white/55 text-sm">
+      <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+        <h2 className="text-lg font-semibold text-ink mb-4">Expense by Kategori</h2>
+        <div className="h-[260px] flex items-center justify-center text-ink-2 text-sm">
           Belum ada data expense.
         </div>
       </div>
     );
   }
   return (
-    <div className="bg-surface rounded-xl border border-white/10 p-6">
-      <h2 className="text-lg font-semibold text-white mb-4">Expense by Kategori</h2>
-      <div className="max-h-[260px] overflow-y-auto pr-1 space-y-1" style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(255,255,255,0.15) transparent" }}>
+    <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+      <h2 className="text-lg font-semibold text-ink mb-4">Expense by Kategori</h2>
+      <div className="max-h-[260px] overflow-y-auto pr-1 space-y-1" style={{ scrollbarWidth: "thin", scrollbarColor: "var(--bc-line-2) transparent" }}>
         {data.map((d, i) => (
-          <div key={d.name} className="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-white/5 transition-colors">
+          <div key={d.name} className="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-surface-2 transition-colors">
             <div className="flex items-center gap-3">
               <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: colors[i % colors.length] }} />
-              <span className="text-sm text-white/80">{d.name}</span>
+              <span className="text-sm text-ink">{d.name}</span>
             </div>
-            <span className="text-sm font-semibold text-white shrink-0 ml-2">{formatRupiah(d.value)}</span>
+            <span className="text-sm font-semibold text-ink shrink-0 ml-2">{formatRupiah(d.value)}</span>
           </div>
         ))}
       </div>
-      <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-sm font-semibold">
-        <span className="text-white/70">Total</span>
-        <span className="text-white">{formatRupiah(total)}</span>
+      <div className="mt-3 pt-3 border-t border-line flex items-center justify-between text-sm font-semibold">
+        <span className="text-ink-2">Total</span>
+        <span className="text-ink">{formatRupiah(total)}</span>
       </div>
     </div>
   );
@@ -76,21 +76,21 @@ function ExpenseList({ data, colors }: { data: KategoriRow[]; colors: string[] }
 function IncomeByClientChart({ data }: { data: ClientRow[] }) {
   if (data.length === 0) {
     return (
-      <div className="bg-surface rounded-xl border border-white/10 p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Income by Client</h2>
-        <div className="h-[260px] flex items-center justify-center text-white/55 text-sm">
+      <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+        <h2 className="text-lg font-semibold text-ink mb-4">Income by Client</h2>
+        <div className="h-[260px] flex items-center justify-center text-ink-2 text-sm">
           Belum ada data income.
         </div>
       </div>
     );
   }
   return (
-    <div className="bg-surface rounded-xl border border-white/10 p-6">
-      <h2 className="text-lg font-semibold text-white mb-4">Income by Client</h2>
+    <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+      <h2 className="text-lg font-semibold text-ink mb-4">Income by Client</h2>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={data} layout="vertical" margin={{ left: 10 }}>
-          <XAxis type="number" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : `${v}`} />
-          <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} width={110} />
+          <XAxis type="number" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : `${v}`} />
+          <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={110} />
           <Tooltip contentStyle={tooltipStyle} formatter={(value) => [formatRupiah(Number(value)), "Income"]} />
           <Bar dataKey="value" fill="#3B82F6" radius={[0, 4, 4, 0]} maxBarSize={20} />
         </BarChart>
@@ -102,21 +102,21 @@ function IncomeByClientChart({ data }: { data: ClientRow[] }) {
 function PayoutByMemberChart({ data }: { data: MemberPayoutRow[] }) {
   if (data.length === 0) {
     return (
-      <div className="bg-surface rounded-xl border border-white/10 p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Payout by Member</h2>
-        <div className="h-[260px] flex items-center justify-center text-white/55 text-sm">
+      <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+        <h2 className="text-lg font-semibold text-ink mb-4">Payout by Member</h2>
+        <div className="h-[260px] flex items-center justify-center text-ink-2 text-sm">
           Belum ada data payout.
         </div>
       </div>
     );
   }
   return (
-    <div className="bg-surface rounded-xl border border-white/10 p-6">
-      <h2 className="text-lg font-semibold text-white mb-4">Payout by Member</h2>
+    <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+      <h2 className="text-lg font-semibold text-ink mb-4">Payout by Member</h2>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={data}>
-          <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : `${v}`} width={44} />
+          <XAxis dataKey="name" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : `${v}`} width={44} />
           <Tooltip contentStyle={tooltipStyle} formatter={(value) => [formatRupiah(Number(value)), "Payout"]} />
           <Bar dataKey="amount" fill="#10B981" radius={[4, 4, 0, 0]} maxBarSize={28} />
         </BarChart>
@@ -128,21 +128,21 @@ function PayoutByMemberChart({ data }: { data: MemberPayoutRow[] }) {
 function TaskByAssigneeChart({ data }: { data: TaskAssigneeRow[] }) {
   if (data.length === 0) {
     return (
-      <div className="bg-surface rounded-xl border border-white/10 p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Task by Assignee</h2>
-        <div className="h-[260px] flex items-center justify-center text-white/55 text-sm">
+      <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+        <h2 className="text-lg font-semibold text-ink mb-4">Task by Assignee</h2>
+        <div className="h-[260px] flex items-center justify-center text-ink-2 text-sm">
           Belum ada tugas aktif.
         </div>
       </div>
     );
   }
   return (
-    <div className="bg-surface rounded-xl border border-white/10 p-6">
-      <h2 className="text-lg font-semibold text-white mb-4">Task by Assignee</h2>
+    <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+      <h2 className="text-lg font-semibold text-ink mb-4">Task by Assignee</h2>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={data} layout="vertical" margin={{ left: 10 }}>
-          <XAxis type="number" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} />
-          <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} width={110} />
+          <XAxis type="number" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} />
+          <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={110} />
           <Tooltip contentStyle={tooltipStyle} formatter={(value, name) => [value, name === "pending" ? "Pending" : "Active"]} />
           <Legend formatter={(value: string) => (value === "pending" ? "Pending" : "Active")} />
           <Bar dataKey="pending" stackId="a" fill="#F59E0B" radius={[0, 0, 0, 0]} />
@@ -169,13 +169,13 @@ export default function DashboardCharts({
     <>
       {/* Row 1: Cash Flow + Project Status */}
       <div className="grid lg:grid-cols-2 gap-8 mb-8">
-        <div className="bg-surface rounded-xl border border-white/10 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">Kas 6 Bulan Terakhir</h2>
+        <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+          <h2 className="text-lg font-semibold text-ink mb-4">Kas 6 Bulan Terakhir</h2>
           {hasMonthly ? (
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={monthly}>
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#9CA3AF" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#9CA3AF" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : `${v}`} width={44} />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "currentColor" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} tickFormatter={(v: number) => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : `${v}`} width={44} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(value, name) => [formatRupiah(Number(value)), name === "income" ? "Pemasukan" : "Pengeluaran"]} />
                 <Legend formatter={(value: string) => (value === "income" ? "Pemasukan" : "Pengeluaran")} />
                 <Bar dataKey="income" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={24} />
@@ -183,14 +183,14 @@ export default function DashboardCharts({
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[260px] flex items-center justify-center text-white/55 text-sm">
+            <div className="h-[260px] flex items-center justify-center text-ink-2 text-sm">
               Belum ada transaksi. Catat di menu Kas &amp; Transaksi.
             </div>
           )}
         </div>
 
-        <div className="bg-surface rounded-xl border border-white/10 p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">Status Project</h2>
+        <div className="bg-surface rounded-xl border border-line p-6 text-ink-2">
+          <h2 className="text-lg font-semibold text-ink mb-4">Status Project</h2>
           {hasStatus ? (
             <div className="flex items-center gap-6">
               <ResponsiveContainer width="55%" height={260}>
@@ -208,15 +208,15 @@ export default function DashboardCharts({
                   <div key={s.name} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded-full" style={{ backgroundColor: s.color }} />
-                      <span className="text-sm text-white/60">{s.name}</span>
+                      <span className="text-sm text-ink-2">{s.name}</span>
                     </div>
-                    <span className="text-sm font-semibold text-white">{s.value}</span>
+                    <span className="text-sm font-semibold text-ink">{s.value}</span>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="h-[260px] flex items-center justify-center text-white/55 text-sm">
+            <div className="h-[260px] flex items-center justify-center text-ink-2 text-sm">
               Belum ada project.
             </div>
           )}

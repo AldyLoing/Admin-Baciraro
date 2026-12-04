@@ -105,6 +105,22 @@ export async function PATCH(req: NextRequest) {
     .eq("id", id)
     .single();
 
+  if (!existingTask) {
+    return NextResponse.json({ error: "Tugas tidak ditemukan." }, { status: 404 });
+  }
+
+  const completionChanged =
+    status !== undefined &&
+    status !== existingTask.status &&
+    (status === "completed" || existingTask.status === "completed");
+
+  if (completionChanged && existingTask.assigned_to && Number(existingTask.assigned_to) !== Number(admin.id)) {
+    return NextResponse.json(
+      { error: "Hanya PIC tugas ini yang boleh menandai selesai atau membatalkan penyelesaian." },
+      { status: 403 }
+    );
+  }
+
   const { error } = await supabase.from("tasks").update(updates).eq("id", id);
   if (error) return NextResponse.json({ error: "Gagal update tugas: " + error.message }, { status: 400 });
 

@@ -19,6 +19,7 @@ type Payout = {
   created_at: string;
   kas_optional_amount: number;
   expense_deducted: number;
+  incomplete_tasks: number;
 };
 
 type PayoutMember = {
@@ -56,16 +57,16 @@ type Props = {
 
 const statusLabel: Record<string, string> = { pending: "Menunggu", processing: "Diproses", paid: "Dibayar", cancelled: "Dibatalkan" };
 const statusColor: Record<string, string> = {
-  pending: "bg-amber-500/10 text-amber-400",
-  processing: "bg-blue-500/10 text-blue-400",
-  paid: "bg-emerald-500/10 text-emerald-400",
-  cancelled: "bg-red-500/10 text-red-400",
+  pending: "bg-amber-500/10 text-warn",
+  processing: "bg-blue-500/10 text-info",
+  paid: "bg-emerald-500/10 text-ok",
+  cancelled: "bg-red-500/10 text-bad",
 };
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-[#0d0d0d] text-white placeholder:text-white/25 focus:border-[#D97A2B] outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-3 focus:border-brand outline-none transition";
 const selectCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-[#0d0d0d] text-white focus:border-[#D97A2B] outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink focus:border-brand outline-none transition";
 
 export default function PayoutsClient({
   payouts,
@@ -82,8 +83,10 @@ export default function PayoutsClient({
   const [filter, setFilter] = useState<"all" | "pending" | "processing" | "paid" | "cancelled">("all");
   const [showForm, setShowForm] = useState(Boolean(preselectProjectId));
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [form, setForm] = useState({ project_id: preselectProjectId ?? "", date: new Date().toISOString().slice(0, 10), total_amount: "" });
-  const [formMembers, setFormMembers] = useState<FormMember[]>([]);
+  const [form, setForm] = useState({ project_id: preselectProjectId ?? "", date: new Date().toISOString().slice(0, 10) });
+  const [formMembers, setFormMembers] = useState<FormMember[]>(() =>
+    preselectProjectId ? prefillMembers(preselectProjectId) : []
+  );
   const [newMemberId, setNewMemberId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -115,9 +118,8 @@ export default function PayoutsClient({
     [form.project_id, projects]
   );
 
-  function selectProject(projectId: string) {
-    setForm({ ...form, project_id: projectId });
-    const prefill = projectMembers
+  function prefillMembers(projectId: string): FormMember[] {
+    return projectMembers
       .filter((pm) => pm.project_id === projectId)
       .map((pm) => ({
         key: `pm-${pm.id}`,
@@ -126,7 +128,11 @@ export default function PayoutsClient({
         contribution_percent: pm.contribution_percent,
         tugas: pm.tugas ?? "",
       }));
-    setFormMembers(prefill);
+  }
+
+  function selectProject(projectId: string) {
+    setForm({ ...form, project_id: projectId });
+    setFormMembers(prefillMembers(projectId));
   }
 
   const availableNewMembers = allMembers.filter(
@@ -167,18 +173,24 @@ export default function PayoutsClient({
   const preview = useMemo(() => {
     if (!selectedProject) return null;
     const contribs = formMembers.map((fm) => ({ percent: fm.contribution_percent }));
-    const overrideTotal = form.total_amount !== "" ? Number(form.total_amount) : 0;
-    const total = overrideTotal > 0 ? overrideTotal : selectedProject.total_value;
     return calculateDistribution(
-      total,
+      selectedProject.total_value,
       contribs,
       0,
       selectedProject.unallocated_expense
     );
-  }, [selectedProject, formMembers, form.total_amount]);
+  }, [selectedProject, formMembers]);
 
+  const projectsWithPayout = new Set(
+    payouts
+      .filter((p) => p.project_id && p.status !== "cancelled")
+      .map((p) => String(p.project_id))
+  );
   const eligibleProjects = projects.filter(
-    (p) => !p.has_installments && (p.status === "completed" || p.status === "paid")
+    (p) =>
+      !p.has_installments &&
+      p.status === "paid" &&
+      !projectsWithPayout.has(String(p.id))
   );
 
   async function createPayout(e: React.FormEvent) {
@@ -186,6 +198,18 @@ export default function PayoutsClient({
     setError(null);
     if (!form.project_id || !form.date) {
       showError("Pilih project dan tanggal payout.");
+      return;
+    }
+    if (!selectedProject) {
+      showError("Project tidak ditemukan.");
+      return;
+    }
+    if (selectedProject.status !== "paid") {
+      showError("Payout hanya bisa dibuat setelah project lunas (status Dibayar).");
+      return;
+    }
+    if (Number(selectedProject.total_value) <= 0) {
+      showError("Nilai total project belum diisi. Isi nilai project terlebih dahulu.");
       return;
     }
     if (formMembers.length > 0 && Math.round(formTotalPercent) !== 100) {
@@ -200,7 +224,6 @@ export default function PayoutsClient({
       body: JSON.stringify({
         project_id: form.project_id,
         date: form.date,
-        total_amount: form.total_amount === "" ? 0 : Number(form.total_amount),
         members: formMembers.map((fm) => ({
           member_id: fm.member_id,
           name: fm.member_name,
@@ -218,13 +241,18 @@ export default function PayoutsClient({
     }
 
     setShowForm(false);
-    setForm({ project_id: "", date: new Date().toISOString().slice(0, 10), total_amount: "" });
+    setForm({ project_id: "", date: new Date().toISOString().slice(0, 10) });
     setFormMembers([]);
     showSuccess(data.message ?? `Payout untuk "${selectedProject!.name}" dibuat.`);
     router.refresh();
   }
 
   async function updateStatus(id: string, status: string) {
+    const target = rows.find((row) => row.id === id);
+    if (status === "paid" && target && target.incomplete_tasks > 0) {
+      showError(`Payout belum bisa dibayar. ${target.incomplete_tasks} tugas project belum selesai.`);
+      return;
+    }
     try {
       const res = await fetch("/api/admin/payouts/status", {
         method: "PATCH",
@@ -351,15 +379,15 @@ export default function PayoutsClient({
     <>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Payouts</h1>
-          <p className="text-white/50 mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Payouts</h1>
+          <p className="text-ink-2 mt-1">
             Pencairan dana project &amp; penjualan ke anggota (fee Baciraro {KAS_PERCENT}% otomatis, pengeluaran project ikut dipotong).
           </p>
         </div>
         <div className="flex gap-2 print:hidden">
           <button
             onClick={exportCsv}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 text-white/60 text-sm font-medium hover:bg-white/5 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line text-ink-2 text-sm font-medium hover:bg-surface-2 transition"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -368,7 +396,7 @@ export default function PayoutsClient({
           </button>
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 text-white/60 text-sm font-medium hover:bg-white/5 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line text-ink-2 text-sm font-medium hover:bg-surface-2 transition"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -378,7 +406,7 @@ export default function PayoutsClient({
           {isAdmin && (
             <button
               onClick={() => (showForm ? setShowForm(false) : setShowForm(true))}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#C44A3A] to-[#D97A2B] text-white text-sm font-semibold shadow-lg shadow-orange-500/20 hover:opacity-90 transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand text-on-brand text-sm font-semibold shadow-lg shadow-orange-500/20 hover:opacity-90 transition"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -390,94 +418,91 @@ export default function PayoutsClient({
       </div>
 
       <div className="hidden print:block mb-6">
-        <h1 className="text-xl font-bold text-white">Laporan Payout Baciraro</h1>
-        <p className="text-sm text-white/50">Dicetak {new Intl.DateTimeFormat("id-ID").format(new Date())}</p>
+        <h1 className="text-xl font-bold text-ink">Laporan Payout Baciraro</h1>
+        <p className="text-sm text-ink-2">Dicetak {new Intl.DateTimeFormat("id-ID").format(new Date())}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 print:hidden">
-        <div className="bg-[#151515] rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Total Payout</p>
-          <p className="text-xl font-bold text-white mt-1">{formatRupiah(totalNet)}</p>
-          <p className="text-xs text-white/40 mt-1">net setelah fee &amp; pengeluaran project</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Total Payout</p>
+          <p className="text-xl font-bold text-ink mt-1">{formatRupiah(totalNet)}</p>
+          <p className="text-xs text-ink-3 mt-1">net setelah fee &amp; pengeluaran project</p>
         </div>
-        <div className="bg-[#151515] rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Sudah Dibayar</p>
-          <p className="text-xl font-bold text-emerald-400 mt-1">{formatRupiah(totalPaid)}</p>
-          <p className="text-xs text-white/40 mt-1">payout berstatus Dibayar</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Sudah Dibayar</p>
+          <p className="text-xl font-bold text-ok mt-1">{formatRupiah(totalPaid)}</p>
+          <p className="text-xs text-ink-3 mt-1">payout berstatus Dibayar</p>
         </div>
-        <div className="bg-[#151515] rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Belum Dibayar</p>
-          <p className="text-xl font-bold text-amber-400 mt-1">{formatRupiah(totalNet - totalPaid)}</p>
-          <p className="text-xs text-white/40 mt-1">pending + diproses</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Belum Dibayar</p>
+          <p className="text-xl font-bold text-warn mt-1">{formatRupiah(totalNet - totalPaid)}</p>
+          <p className="text-xs text-ink-3 mt-1">pending + diproses</p>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3 print:hidden">{error}</div>
+        <div className="mb-6 text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3 print:hidden">{error}</div>
       )}
       {success && (
-        <div className="mb-6 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3 print:hidden">{success}</div>
+        <div className="mb-6 text-sm text-ok bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3 print:hidden">{success}</div>
       )}
 
       {showForm && isAdmin && (
-        <form onSubmit={createPayout} className="bg-[#151515] rounded-xl border border-white/10 p-6 mb-6 space-y-4 print:hidden">
-          <h2 className="font-semibold text-white">Buat Payout dari Project</h2>
+        <form onSubmit={createPayout} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4 print:hidden">
+          <h2 className="font-semibold text-ink">Buat Payout dari Project</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Project *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Project *</label>
               <select value={form.project_id} onChange={(e) => selectProject(e.target.value)}
                 className={selectCls}>
-                <option value="">Pilih project (selesai / dibayar)...</option>
+                <option value="">Pilih project lunas (dibayar)...</option>
                 {eligibleProjects.map((p) => (
                   <option key={p.id} value={p.id}>{p.name} · {p.status}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Tanggal Payout *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Tanggal Payout *</label>
               <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })}
                 className={inputCls} />
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">
-              Nilai Total (Rp) <span className="text-white/40">· opsional</span>
-            </label>
-            <input type="number" min="0" value={form.total_amount}
-              onChange={(e) => setForm({ ...form, total_amount: e.target.value })}
-              placeholder="Kosongkan jika nominal belum diketahui"
-              className={inputCls} />
-            <p className="text-xs text-white/30 mt-1">
-              Jika diisi, payout langsung terhitung dan tidak perlu input nominal lagi. Kosongkan jika nominal masih menunggu.
+          <div className="rounded-lg border border-line bg-surface-2 px-4 py-3">
+            <p className="text-sm font-medium text-ink">Nominal payout otomatis dari project</p>
+            <p className="text-xs text-ink-3 mt-1">
+              Tidak perlu memasukkan nominal. Payout mengikuti ringkasan bagi hasil project: nilai project
+              dikurangi pengeluaran project dan fee Kas Baciraro {KAS_PERCENT}%.
             </p>
           </div>
 
           {selectedProject && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-medium text-white/70">
-                  Anggota Penerima <span className="text-white/40">(prefill dari project, bisa diubah)</span>
+                <label className="text-sm font-medium text-ink-2">
+                  Anggota Penerima <span className="text-ink-3">(prefill dari project, bisa diubah)</span>
                 </label>
               </div>
 
               {formMembers.length > 0 && (
                 <div className="space-y-2 mb-3">
-                  {formMembers.map((fm) => (
-                    <div key={fm.key} className="flex flex-col gap-2 bg-white/5 rounded-lg px-3 py-2">
+                  {formMembers.map((fm, idx) => (
+                    <div key={fm.key} className="flex flex-col gap-2 bg-surface-2 rounded-lg px-3 py-2">
                       <div className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-white">{fm.member_name}</p>
-                          <p className="text-xs text-white/40">nominal menyusul (dihitung dari total riil)</p>
+                          <p className="text-sm font-medium text-ink">{fm.member_name}</p>
+                          <p className="text-xs text-ink-3">
+                            Nominal otomatis {formatRupiah(preview?.memberShares[idx]?.amount ?? 0)}
+                          </p>
                         </div>
                         <div className="flex items-center gap-2">
                           <input type="number" min="0" max="100" step="0.01" value={fm.contribution_percent}
                             onChange={(e) => updateMemberPercent(fm.key, Number(e.target.value))}
-                            className="w-24 px-3 py-2 rounded-lg border border-white/10 bg-[#0d0d0d] text-white text-right focus:border-[#D97A2B] outline-none transition" />
-                          <span className="text-white/50 text-sm">%</span>
+                            className="w-24 px-3 py-2 rounded-lg border border-line bg-field text-ink text-right focus:border-brand outline-none transition" />
+                          <span className="text-ink-2 text-sm">%</span>
                         </div>
                         <button type="button" onClick={() => removeMemberRow(fm.key)}
-                          className="p-1.5 text-white/30 hover:text-red-400 transition" aria-label="Hapus">
+                          className="p-1.5 text-ink-3 hover:text-bad transition" aria-label="Hapus">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                           </svg>
@@ -488,11 +513,11 @@ export default function PayoutsClient({
                         value={fm.tugas}
                         onChange={(e) => updateMemberTugas(fm.key, e.target.value)}
                         placeholder="Tugas / peran (mis. cetak 3D, editing, pemasaran)..."
-                        className="w-full px-3 py-2 rounded-lg border border-white/10 bg-[#0d0d0d] text-white placeholder:text-white/25 focus:border-[#D97A2B] outline-none transition"
+                        className="w-full px-3 py-2 rounded-lg border border-line bg-field text-ink placeholder:text-ink-3 focus:border-brand outline-none transition"
                       />
                     </div>
                   ))}
-                  <div className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium bg-[#D97A2B]/10 text-[#E9A64E]">
+                  <div className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium bg-brand/10 text-brand-ink">
                     <span>Total kontribusi</span>
                     <span>{formTotalPercent.toFixed(2)}% {Math.round(formTotalPercent) === 100 ? "✓" : "(harus 100%)"}</span>
                   </div>
@@ -507,7 +532,7 @@ export default function PayoutsClient({
                   ))}
                 </select>
                 <button type="button" onClick={addMemberRow}
-                  className="px-4 py-2.5 rounded-lg border border-[#D97A2B]/40 text-[#E9A64E] text-sm font-medium hover:bg-[#D97A2B]/10 transition">
+                  className="px-4 py-2.5 rounded-lg border border-brand/40 text-brand-ink text-sm font-medium hover:bg-brand/10 transition">
                   Tambah
                 </button>
               </div>
@@ -515,37 +540,35 @@ export default function PayoutsClient({
           )}
 
           {preview && (
-            <div className="bg-white/5 rounded-xl p-4">
-              <p className="text-sm font-semibold text-white mb-2">Ringkasan (estimasi dari nilai project)</p>
+            <div className="bg-surface-2 rounded-xl p-4">
+              <p className="text-sm font-semibold text-ink mb-2">Ringkasan Bagi Hasil Project</p>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
                 <div>
-                  <p className="text-xs text-white/50">{form.total_amount !== "" && Number(form.total_amount) > 0 ? "Total Riil" : "Nilai Project"}</p>
-                  <p className="font-semibold text-white">{formatRupiah(preview.total)}</p>
+                  <p className="text-xs text-ink-2">Nilai Project</p>
+                  <p className="font-semibold text-ink">{formatRupiah(preview.total)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/50">Pengeluaran Project</p>
-                  <p className="font-semibold text-red-400">{formatRupiah(preview.expenseAmount)}</p>
+                  <p className="text-xs text-ink-2">Pengeluaran Project</p>
+                  <p className="font-semibold text-bad">{formatRupiah(preview.expenseAmount)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/50">Fee Baciraro ({KAS_PERCENT}%)</p>
-                  <p className="font-semibold text-[#E9A64E]">{formatRupiah(preview.kasAmount)}</p>
+                  <p className="text-xs text-ink-2">Fee Baciraro ({KAS_PERCENT}%)</p>
+                  <p className="font-semibold text-brand-ink">{formatRupiah(preview.kasAmount)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/50">Net untuk Member</p>
-                  <p className="font-semibold text-emerald-400">{formatRupiah(preview.distributable)}</p>
+                  <p className="text-xs text-ink-2">Dibagikan ke Anggota</p>
+                  <p className="font-semibold text-ok">{formatRupiah(preview.distributable)}</p>
                 </div>
               </div>
-              {form.total_amount === "" || Number(form.total_amount) === 0 ? (
-                <p className="text-xs text-white/30 mt-2">* Nominal belum diisi. Admin perlu mengisi total riil di halaman payout setelah dibuat.</p>
-              ) : (
-                <p className="text-xs text-white/30 mt-2">* Payout akan langsung terhitung. Fee Kas Baciraro tambahan (opsional) bisa diatur saat finalisasi ulang.</p>
-              )}
+              <p className="text-xs text-ink-3 mt-2">
+                * Payout langsung difinalisasi dengan nominal ini, tanpa input ulang.
+              </p>
             </div>
           )}
 
           <div className="flex gap-3">
             <button type="submit" disabled={saving}
-              className="px-5 py-2.5 rounded-lg bg-[#D97A2B] text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
+              className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
               {saving && (
                 <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 12a8 8 0 018-8v0a8 8 0 018 8" />
@@ -554,7 +577,7 @@ export default function PayoutsClient({
               {saving ? "Menyimpan..." : "Simpan Payout"}
             </button>
             <button type="button" onClick={() => setShowForm(false)}
-              className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition">
+              className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition">
               Batal
             </button>
           </div>
@@ -564,14 +587,14 @@ export default function PayoutsClient({
       <div className="flex flex-wrap gap-2 mb-6 print:hidden">
         {(["all", "pending", "processing", "paid", "cancelled"] as const).map((f) => (
           <button key={f} onClick={() => setFilter(f)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${filter === f ? "bg-gradient-to-r from-[#C44A3A] to-[#D97A2B] text-white" : "bg-[#151515] border border-white/10 text-white/60 hover:bg-white/5"}`}>
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${filter === f ? "bg-brand text-on-brand" : "bg-surface border border-line text-ink-2 hover:bg-surface-2"}`}>
             {f === "all" ? "Semua" : statusLabel[f]}
           </button>
         ))}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-[#151515] rounded-xl border border-dashed border-white/20 p-16 text-center text-white/40 print:hidden">
+        <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center text-ink-3 print:hidden">
           <p className="text-lg font-medium mb-1">Belum ada payout</p>
           <p className="text-sm">Buat payout dari project, atau bagi hasil penjualan dari tab Inventori → Penjualan.</p>
         </div>
@@ -581,67 +604,74 @@ export default function PayoutsClient({
             const ms = membersByPayout.get(p.id) ?? [];
             const isOpen = !!expanded[p.id];
             return (
-              <div key={p.id} className="bg-[#151515] rounded-xl border border-white/10">
+              <div key={p.id} className="bg-surface rounded-xl border border-line">
                 <div className="flex flex-wrap items-center gap-3 sm:gap-4 p-4">
-                  <button onClick={() => toggleExpand(p.id)} className="p-1.5 text-white/30 hover:text-[#E9A64E] transition print:hidden" aria-label="Rincian">
+                  <button onClick={() => toggleExpand(p.id)} className="p-1.5 text-ink-3 hover:text-brand-ink transition print:hidden" aria-label="Rincian">
                     <svg className={`w-5 h-5 transition-transform ${isOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium text-white truncate">{p.project_name}</p>
+                      <p className="font-medium text-ink truncate">{p.project_name}</p>
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${
-                          p.source_type === "penjualan" ? "bg-sky-500/10 text-sky-400" : "bg-purple-500/10 text-purple-400"
+                          p.source_type === "penjualan" ? "bg-sky-500/10 text-sky-400" : "bg-purple-500/10 text-violet"
                         }`}
                       >
                         {p.source_type === "penjualan" ? "Penjualan" : "Project"}
                       </span>
                     </div>
-                    <p className="text-xs text-white/50">{formatDate(p.date)} · {ms.length} member</p>
+                    <p className="text-xs text-ink-2">{formatDate(p.date)} · {ms.length} member</p>
                   </div>
                   <div className="hidden md:block text-right">
-                    <p className="text-xs text-white/40">Total {formatRupiah(p.total_amount)}</p>
+                    <p className="text-xs text-ink-3">Total {formatRupiah(p.total_amount)}</p>
                     {p.expense_deducted > 0 && (
-                      <p className="text-xs text-red-400">Pengeluaran {formatRupiah(p.expense_deducted)}</p>
+                      <p className="text-xs text-bad">Pengeluaran {formatRupiah(p.expense_deducted)}</p>
                     )}
-                    <p className="text-xs text-[#E9A64E]">Fee {formatRupiah(p.orders_fee)}</p>
+                    <p className="text-xs text-brand-ink">Fee {formatRupiah(p.orders_fee)}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="font-bold text-emerald-400">{formatRupiah(p.net_amount)}</p>
+                    <p className="font-bold text-ok">{formatRupiah(p.net_amount)}</p>
                     <span className="inline-flex items-center gap-1.5">
                       {!p.finalized_at && p.status !== "paid" && (
-                        <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/5 text-white/40">
+                        <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-2 text-ink-3">
                           belum diisi nominal
                         </span>
                       )}
                       <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColor[p.status]}`}>
                         {statusLabel[p.status]}
                       </span>
+                      {p.incomplete_tasks > 0 && p.status !== "paid" && p.status !== "cancelled" && (
+                        <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-warn">
+                          {p.incomplete_tasks} tugas belum selesai
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="ml-auto flex items-center gap-2 shrink-0 print:hidden">
                     {isAdmin && p.status === "pending" && (
                       <button onClick={() => updateStatus(p.id, "processing")}
-                        className="px-3 py-1.5 rounded-lg border border-blue-500/30 text-blue-400 text-xs font-medium hover:bg-blue-500/10 transition">
+                        className="px-3 py-1.5 rounded-lg border border-blue-500/30 text-info text-xs font-medium hover:bg-blue-500/10 transition">
                         Diproses
                       </button>
                     )}
                     {isAdmin && p.status === "processing" && (
                       <button onClick={() => updateStatus(p.id, "paid")}
-                        className="px-3 py-1.5 rounded-lg border border-emerald-500/30 text-emerald-400 text-xs font-medium hover:bg-emerald-500/10 transition">
+                        disabled={p.incomplete_tasks > 0}
+                        title={p.incomplete_tasks > 0 ? `${p.incomplete_tasks} tugas project belum selesai.` : undefined}
+                        className="px-3 py-1.5 rounded-lg border border-emerald-500/30 text-ok text-xs font-medium hover:bg-emerald-500/10 transition disabled:cursor-not-allowed disabled:opacity-40">
                         Tandai Dibayar
                       </button>
                     )}
                     {isAdmin && p.status === "cancelled" && (
                       <button onClick={() => updateStatus(p.id, "pending")}
-                        className="px-3 py-1.5 rounded-lg border border-white/20 text-white/70 text-xs font-medium hover:bg-white/10 transition">
+                        className="px-3 py-1.5 rounded-lg border border-line-2 text-ink-2 text-xs font-medium hover:bg-surface-sunk transition">
                         Pulihkan
                       </button>
                     )}
                     {isAdmin && p.status !== "cancelled" && p.status !== "paid" && (
-                      <button onClick={() => removePayout(p.id)} className="p-1.5 text-white/30 hover:text-red-400 transition" aria-label="Batalkan">
+                      <button onClick={() => removePayout(p.id)} className="p-1.5 text-ink-3 hover:text-bad transition" aria-label="Batalkan">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
@@ -649,7 +679,7 @@ export default function PayoutsClient({
                     )}
                     {p.finalized_at && (
                       <a href={`/admin/payouts/${p.id}/invoice`} target="_blank" rel="noopener noreferrer"
-                        className="p-1.5 text-white/30 hover:text-[#E9A64E] transition" title="Invoice">
+                        className="p-1.5 text-ink-3 hover:text-brand-ink transition" title="Invoice">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
@@ -658,11 +688,11 @@ export default function PayoutsClient({
                   </div>
                 </div>
                 {isOpen && (
-                  <div className="border-t border-white/5 px-4 py-3 space-y-3">
+                  <div className="border-t border-line-soft px-4 py-3 space-y-3">
                     {!p.finalized_at && p.status !== "paid" && (
-                      <div className="rounded-lg border border-[#D97A2B]/30 bg-[#D97A2B]/5 p-3">
-                        <p className="text-sm font-medium text-[#E9A64E] mb-2">Isi Total Riil Pendapatan</p>
-                        <p className="text-xs text-white/40 mb-2">
+                      <div className="rounded-lg border border-brand/30 bg-brand/5 p-3">
+                        <p className="text-sm font-medium text-brand-ink mb-2">Isi Total Riil Pendapatan</p>
+                        <p className="text-xs text-ink-3 mb-2">
                           Persen sudah dikunci dari awal. Masukkan total pendapatan riil (mis. dari barang terjual),
                           otomatis dibagi ke tiap anggota sesuai persen.
                         </p>
@@ -673,10 +703,10 @@ export default function PayoutsClient({
                             value={finalizeDrafts[p.id] ?? ""}
                             onChange={(e) => setFinalizeDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
                             placeholder="Total riil (Rp)"
-                            className="flex-1 px-3 py-2 rounded-lg border border-white/10 bg-[#0d0d0d] text-white placeholder:text-white/25 focus:border-[#D97A2B] outline-none transition"
+                            className="flex-1 px-3 py-2 rounded-lg border border-line bg-field text-ink placeholder:text-ink-3 focus:border-brand outline-none transition"
                           />
                           <div className="flex items-center gap-2">
-                            <span className="text-xs text-white/40 whitespace-nowrap">Kas Tambahan</span>
+                            <span className="text-xs text-ink-3 whitespace-nowrap">Kas Tambahan</span>
                             <input
                               type="number"
                               min="0"
@@ -685,14 +715,14 @@ export default function PayoutsClient({
                               value={kasOptionalDrafts[p.id] ?? ""}
                               onChange={(e) => setKasOptionalDrafts((prev) => ({ ...prev, [p.id]: e.target.value }))}
                               placeholder="%"
-                              className="w-20 px-3 py-2 rounded-lg border border-white/10 bg-[#0d0d0d] text-white text-right placeholder:text-white/25 focus:border-[#D97A2B] outline-none transition"
+                              className="w-20 px-3 py-2 rounded-lg border border-line bg-field text-ink text-right placeholder:text-ink-3 focus:border-brand outline-none transition"
                             />
-                            <span className="text-xs text-white/40">%</span>
+                            <span className="text-xs text-ink-3">%</span>
                           </div>
                           <button
                             onClick={() => finalizePayout(p)}
                             disabled={finalizingId === p.id}
-                            className="px-4 py-2 rounded-lg bg-[#D97A2B] text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="px-4 py-2 rounded-lg bg-brand text-on-brand text-sm font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
                           >
                             {finalizingId === p.id ? "Menyimpan..." : "Hitung & Simpan"}
                           </button>
@@ -714,26 +744,26 @@ export default function PayoutsClient({
                           return (
                             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-sm">
                               <div>
-                                <p className="text-xs text-white/50">Pengeluaran Project</p>
-                                <p className="font-semibold text-red-400">{formatRupiah(dist.expenseAmount)}</p>
+                                <p className="text-xs text-ink-2">Pengeluaran Project</p>
+                                <p className="font-semibold text-bad">{formatRupiah(dist.expenseAmount)}</p>
                               </div>
                               <div>
-                                <p className="text-xs text-white/50">Fee Baciraro (10%)</p>
-                                <p className="font-semibold text-[#E9A64E]">{formatRupiah(dist.kasAmount)}</p>
+                                <p className="text-xs text-ink-2">Fee Baciraro (10%)</p>
+                                <p className="font-semibold text-brand-ink">{formatRupiah(dist.kasAmount)}</p>
                               </div>
                               {kasOpt > 0 && (
                                 <div>
-                                  <p className="text-xs text-white/50">Kas Baciraro Tambahan ({kasOpt}%)</p>
-                                  <p className="font-semibold text-[#E9A64E]">{formatRupiah(dist.kasOptionalAmount)}</p>
+                                  <p className="text-xs text-ink-2">Kas Baciraro Tambahan ({kasOpt}%)</p>
+                                  <p className="font-semibold text-brand-ink">{formatRupiah(dist.kasOptionalAmount)}</p>
                                 </div>
                               )}
                               <div>
-                                <p className="text-xs text-white/50">Net untuk Member</p>
-                                <p className="font-semibold text-emerald-400">{formatRupiah(dist.distributable)}</p>
+                                <p className="text-xs text-ink-2">Net untuk Member</p>
+                                <p className="font-semibold text-ok">{formatRupiah(dist.distributable)}</p>
                               </div>
                               <div>
-                                <p className="text-xs text-white/50">Total Riil</p>
-                                <p className="font-semibold text-white">{formatRupiah(dist.total)}</p>
+                                <p className="text-xs text-ink-2">Total Riil</p>
+                                <p className="font-semibold text-ink">{formatRupiah(dist.total)}</p>
                               </div>
                             </div>
                           );
@@ -744,7 +774,7 @@ export default function PayoutsClient({
                       <div className="overflow-x-auto">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                          <tr className="text-left text-xs text-ink-2 border-b border-line">
                             <th className="py-2 pr-3 font-medium">Anggota</th>
                             <th className="py-2 pr-3 font-medium">Tugas</th>
                             <th className="py-2 pr-3 font-medium text-right">Kontribusi</th>
@@ -753,14 +783,14 @@ export default function PayoutsClient({
                         </thead>
                         <tbody>
                           {ms.map((m) => (
-                            <tr key={m.id} className="border-b border-white/5">
-                              <td className="py-2 pr-3 font-medium text-white">{m.name}</td>
-                              <td className="py-2 pr-3 text-white/40">
-                                {m.tugas ? m.tugas : <span className="text-white/25">-</span>}
+                            <tr key={m.id} className="border-b border-line-soft">
+                              <td className="py-2 pr-3 font-medium text-ink">{m.name}</td>
+                              <td className="py-2 pr-3 text-ink-3">
+                                {m.tugas ? m.tugas : <span className="text-ink-3">-</span>}
                               </td>
-                              <td className="py-2 pr-3 text-right text-white/50">{m.contribution_percent}%</td>
-                              <td className="py-2 text-right font-semibold text-emerald-400">
-                                {p.finalized_at ? formatRupiah(m.amount) : <span className="text-white/30 font-normal">belum diisi</span>}
+                              <td className="py-2 pr-3 text-right text-ink-2">{m.contribution_percent}%</td>
+                              <td className="py-2 text-right font-semibold text-ok">
+                                {p.finalized_at ? formatRupiah(m.amount) : <span className="text-ink-3 font-normal">belum diisi</span>}
                               </td>
                             </tr>
                           ))}
@@ -768,7 +798,7 @@ export default function PayoutsClient({
                       </table>
                       </div>
                     ) : (
-                      <p className="text-xs text-white/40 text-center py-2">Tidak ada rincian member.</p>
+                      <p className="text-xs text-ink-3 text-center py-2">Tidak ada rincian member.</p>
                     )}
                   </div>
                 )}

@@ -1,38 +1,62 @@
 @import "tailwindcss";
 
-/* Token desain Baciraro — satu sumber untuk warna & font.
-   Pakai sebagai utility: bg-surface, text-ink-2, border-line, bg-brand, dst. */
-@theme {
-  --color-canvas: #0e0e10;
-  --color-surface: #141416;
-  --color-surface-2: #1b1b1f;
-  --color-field: #0e0e10;
-  --color-line: #26262b;
-  --color-line-2: #33333a;
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-  --color-ink: #f4f4f5;
-  --color-ink-2: #a1a1aa;
-  --color-ink-3: #8b8b93;
+/* Tema bawaan: Terrazzo (terang) */
+:root {
+  --bc-canvas: #EBEDE8; --bc-sidebar: #F6F7F4; --bc-surface: #FFFFFF; --bc-surface-2: #F3F4F1; --bc-surface-sunk: #E2E5DE; --bc-field: #FFFFFF;
+  --bc-line: #D7DAD3; --bc-line-2: #C9CDC4; --bc-line-soft: #ECEEE9;
+  --bc-ink: #16181B; --bc-ink-2: #5B6068; --bc-ink-3: #636870;
+  --bc-brand: #D97A2B; --bc-brand-hover: #C96A1C; --bc-brand-ink: #A6500E; --bc-brand-soft: #FBEBDD; --bc-on-brand: #1A0D04;
+  --bc-ok: #2A6F34; --bc-ok-soft: #E3F1E2; --bc-bad: #B42318; --bc-bad-soft: #FBE7E5; --bc-warn: #8A5A00; --bc-warn-soft: #FBF0D9;
+  --bc-info: #2E62C9; --bc-violet: #6D4BC2; --bc-pink: #B8336A;
+  color-scheme: light;
+}
 
-  --color-brand: #d97a2b;
-  --color-brand-hover: #e08a3c;
-  --color-brand-ink: #f0a65a;
-  --color-brand-soft: #2a1a0e;
-  --color-on-brand: #1a0d04;
-
-  --color-ok: #4ade80;
-  --color-bad: #f87171;
-  --color-warn: #fbbf24;
-  --color-info: #60a5fa;
+/* Tema gelap: Bengkel malam (sama dengan tampilan lama) */
+[data-theme="dark"] {
+  --bc-canvas: #0E0E10; --bc-sidebar: #121214; --bc-surface: #141416; --bc-surface-2: #1B1B1F; --bc-surface-sunk: #202025; --bc-field: #0E0E10;
+  --bc-line: #26262B; --bc-line-2: #33333A; --bc-line-soft: #1F1F23;
+  --bc-ink: #F4F4F5; --bc-ink-2: #A1A1AA; --bc-ink-3: #8B8B93;
+  --bc-brand: #D97A2B; --bc-brand-hover: #E08A3C; --bc-brand-ink: #F0A65A; --bc-brand-soft: #2A1A0E; --bc-on-brand: #1A0D04;
+  --bc-ok: #4ADE80; --bc-ok-soft: #0F2A1A; --bc-bad: #F87171; --bc-bad-soft: #2E1414; --bc-warn: #FBBF24; --bc-warn-soft: #2B220C;
+  --bc-info: #60A5FA; --bc-violet: #C4B5FD; --bc-pink: #F9A8D4;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-canvas: var(--bc-canvas); --color-sidebar: var(--bc-sidebar); --color-surface: var(--bc-surface);
+  --color-surface-2: var(--bc-surface-2); --color-surface-sunk: var(--bc-surface-sunk); --color-field: var(--bc-field);
+  --color-line: var(--bc-line); --color-line-2: var(--bc-line-2); --color-line-soft: var(--bc-line-soft);
+  --color-ink: var(--bc-ink); --color-ink-2: var(--bc-ink-2); --color-ink-3: var(--bc-ink-3);
+  --color-brand: var(--bc-brand); --color-brand-hover: var(--bc-brand-hover); --color-brand-ink: var(--bc-brand-ink);
+  --color-brand-soft: var(--bc-brand-soft); --color-on-brand: var(--bc-on-brand);
+  --color-ok: var(--bc-ok); --color-ok-soft: var(--bc-ok-soft); --color-bad: var(--bc-bad); --color-bad-soft: var(--bc-bad-soft);
+  --color-warn: var(--bc-warn); --color-warn-soft: var(--bc-warn-soft); --color-info: var(--bc-info);
+  --color-violet: var(--bc-violet); --color-pink: var(--bc-pink);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-:root {
-  --background: #0e0e10;
-  --foreground: #f4f4f5;
+@utility font-wide { font-stretch: 125%; }
+@utility font-semiwide { font-stretch: 112%; }
+
+/* Ciri khas: bintik cacahan plastik. Hanya untuk 3 tempat (lihat BLUEPRINT 7.4). */
+@utility bg-terrazzo {
+  background-color: var(--bc-surface-sunk);
+  background-image:
+    radial-gradient(ellipse 6px 3px at 30% 40%, #D97A2B 85%, transparent 100%),
+    radial-gradient(ellipse 3px 5px at 70% 20%, #138A7E 85%, transparent 100%),
+    radial-gradient(circle at 50% 80%, #2E62C9 0 3px, transparent 3.6px),
+    radial-gradient(ellipse 5px 2.5px at 15% 75%, #E3B21F 85%, transparent 100%),
+    radial-gradient(ellipse 3px 4px at 85% 60%, #D2467C 85%, transparent 100%),
+    radial-gradient(circle at 40% 10%, #16181B 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 60% 55%, #FFFFFF 0 2.4px, transparent 3px);
+  background-size: 37px 41px, 53px 29px, 61px 47px, 43px 59px, 71px 53px, 23px 31px, 31px 37px;
+}
+
+@layer base {
+  h1 { font-stretch: 125%; letter-spacing: -0.02em; }
+  h2 { font-stretch: 112%; }
 }
 
 * {
@@ -46,8 +70,8 @@ body {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bc-canvas);
+  color: var(--bc-ink);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -55,7 +79,7 @@ body {
 
 /* Fokus keyboard yang jelas di semua kontrol (komponen yang punya gaya fokus sendiri tetap menang) */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-brand-ink);
+  outline: 2px solid var(--bc-brand-ink);
   outline-offset: 2px;
 }
 

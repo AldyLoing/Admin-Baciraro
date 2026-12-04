@@ -61,8 +61,8 @@ export default function WorkloadClient({ members, tasks, projectMembers }: Props
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl font-bold text-white">Workload Anggota</h1>
-        <p className="text-white/50 mt-1">Ringkasan beban kerja setiap anggota berdasarkan tugas dan kontribusi project.</p>
+        <h1 className="text-2xl md:text-3xl font-bold text-ink">Workload Anggota</h1>
+        <p className="text-ink-2 mt-1">Ringkasan beban kerja setiap anggota berdasarkan tugas dan kontribusi project.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -70,29 +70,29 @@ export default function WorkloadClient({ members, tasks, projectMembers }: Props
           const barWidth = Math.min((w.workloadScore / maxScore) * 100, 100);
           const displayWidth = Math.min(w.workloadScore, 100);
           return (
-            <div key={w.member.id} className="bg-surface rounded-xl border border-white/10 p-6">
+            <div key={w.member.id} className="bg-surface rounded-xl border border-line p-6">
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 rounded-full bg-brand/20 text-brand-ink flex items-center justify-center text-sm font-semibold shrink-0">
                   {w.member.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-white">{w.member.name}</p>
-                  <p className="text-sm text-white/50">{w.member.role}</p>
+                  <p className="font-semibold text-ink">{w.member.name}</p>
+                  <p className="text-sm text-ink-2">{w.member.role}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className={`text-2xl font-bold ${w.workloadScore < 40 ? "text-emerald-400" : w.workloadScore <= 70 ? "text-yellow-400" : "text-red-400"}`}>
+                  <p className={`text-2xl font-bold ${w.workloadScore < 40 ? "text-ok" : w.workloadScore <= 70 ? "text-warn" : "text-bad"}`}>
                     {w.workloadScore}
                   </p>
-                  <p className="text-xs text-white/55">{getBarLabel(w.workloadScore)}</p>
+                  <p className="text-xs text-ink-2">{getBarLabel(w.workloadScore)}</p>
                 </div>
               </div>
 
               <div className="mb-4">
-                <div className="flex items-center justify-between text-xs text-white/55 mb-1.5">
+                <div className="flex items-center justify-between text-xs text-ink-2 mb-1.5">
                   <span>Workload</span>
                   <span>{w.workloadScore} / 100</span>
                 </div>
-                <div className="w-full h-2.5 rounded-full bg-white/5 overflow-hidden">
+                <div className="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${getBarColor(w.workloadScore)}`}
                     style={{ width: `${displayWidth}%` }}
@@ -101,26 +101,26 @@ export default function WorkloadClient({ members, tasks, projectMembers }: Props
               </div>
 
               <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="bg-white/5 rounded-lg p-3 text-center">
-                  <p className="text-lg font-bold text-white">{w.pendingTasks}</p>
-                  <p className="text-xs text-white/50">Pending</p>
+                <div className="bg-surface-2 rounded-lg p-3 text-center">
+                  <p className="text-lg font-bold text-ink">{w.pendingTasks}</p>
+                  <p className="text-xs text-ink-2">Pending</p>
                 </div>
-                <div className="bg-white/5 rounded-lg p-3 text-center">
-                  <p className="text-lg font-bold text-blue-400">{w.activeTasks}</p>
-                  <p className="text-xs text-white/50">Aktif</p>
+                <div className="bg-surface-2 rounded-lg p-3 text-center">
+                  <p className="text-lg font-bold text-info">{w.activeTasks}</p>
+                  <p className="text-xs text-ink-2">Aktif</p>
                 </div>
               </div>
 
-              <div className="border-t border-white/5 pt-3">
-                <p className="text-xs text-white/55 mb-2">Project ({w.projectsCount})</p>
+              <div className="border-t border-line-soft pt-3">
+                <p className="text-xs text-ink-2 mb-2">Project ({w.projectsCount})</p>
                 {w.projectsCount === 0 ? (
-                  <p className="text-xs text-white/55">Belum terlibat di project</p>
+                  <p className="text-xs text-ink-2">Belum terlibat di project</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {projectMembers
                       .filter((pm) => pm.member_id === w.member.id)
                       .map((pm, i) => (
-                        <span key={i} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 text-xs text-white/60">
+                        <span key={i} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-2 text-xs text-ink-2">
                           {pm.contribution_percent}%
                         </span>
                       ))}

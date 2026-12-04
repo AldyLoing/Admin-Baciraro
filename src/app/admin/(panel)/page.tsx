@@ -3,6 +3,8 @@ import { requireAdmin } from "@/utils/admin";
 import { createAdminClient } from "@/utils/supabase/admin";
 import DashboardClient from "./DashboardClient";
 import type { MyTask, MyTaskGroup } from "@/components/admin/MyTasksCard";
+import { loadProjectBoard, groupByPhase, openBillsFrom } from "@/lib/admin/project-board";
+import { APP_TIME_ZONE } from "@/lib/admin/due";
 
 export const revalidate = 30;
 
@@ -15,10 +17,8 @@ export default async function AdminDashboardPage() {
   const [
     { data: projects },
     { data: members },
-    { data: projectMembers },
     { data: transactions },
     { data: payoutMembers },
-    { data: journalData },
     { data: accounts },
     { data: journalLines },
     { data: tasks },
@@ -34,20 +34,12 @@ export default async function AdminDashboardPage() {
       .select("id, name, role, photo_url")
       .order("name"),
     supabase
-      .from("project_members")
-      .select("project_id, member_id, contribution_percent, projects!inner(status, total_value)")
-      .is("removed_at", null),
-    supabase
       .from("transactions")
       .select("date, type, amount, project_id, description, source")
       .eq("status", "active"),
     supabase
       .from("payout_members")
       .select("member_id, name, amount"),
-    supabase
-      .from("journal_entries")
-      .select("total_debit, total_credit")
-      .eq("status", "active"),
     supabase
       .from("accounts")
       .select("code, name, type"),
@@ -64,30 +56,26 @@ export default async function AdminDashboardPage() {
       .select("id, project_name, net_amount, status, kas_optional_amount, finalized_at"),
   ]);
 
+  const board = await loadProjectBoard(supabase);
+  const phaseColumns = groupByPhase(board).map((c) => ({
+    ...c,
+    projects: c.projects.slice(0, 4).map((p) => ({ id: p.id, name: p.name, color: p.color })),
+    total: c.projects.length,
+  }));
+  const openBills = openBillsFrom(board).slice(0, 3);
+
   const allProjects = (projects ?? []) as any[];
-  const totalRevenue = allProjects.reduce((s: number, p: any) => s + (Number(p.total_value) || 0), 0);
   const allTx = transactions ?? [];
   const totalIncome = allTx.filter((t: any) => t.type === "income").reduce((s: number, t: any) => s + Number(t.amount), 0);
   const totalExpense = allTx.filter((t: any) => t.type === "expense").reduce((s: number, t: any) => s + Number(t.amount), 0);
   const kasRiil = totalIncome - totalExpense;
-  const activeCount = allProjects.filter((p: any) => p.status === "active").length;
-  const completedCount = allProjects.filter((p: any) => p.status === "completed" || p.status === "paid").length;
-  const paidCount = allProjects.filter((p: any) => p.status === "paid").length;
 
-  const journalEntries = (journalData ?? []) as any[];
-  const totalJournalDebit = journalEntries.reduce((s: number, e: any) => s + Number(e.total_debit || 0), 0);
-  const totalJournalCredit = journalEntries.reduce((s: number, e: any) => s + Number(e.total_credit || 0), 0);
+  // Pemasukan dan pengeluaran bulan ini (zona waktu aplikasi)
+  const ym = new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE, year: "numeric", month: "2-digit" }).format(new Date()); // "2026-12"
+  const thisMonthTx = allTx.filter((t: any) => String(t.date).startsWith(ym));
+  const monthIncome = thisMonthTx.filter((t: any) => t.type === "income").reduce((s: number, t: any) => s + Number(t.amount), 0);
+  const monthExpense = thisMonthTx.filter((t: any) => t.type === "expense").reduce((s: number, t: any) => s + Number(t.amount), 0);
   const accountList = (accounts ?? []) as any[];
-
-  const memberStats = (members ?? []).map((m: any) => {
-    const rows = (projectMembers ?? []).filter((pm: any) => pm.member_id === m.id);
-    const projectCount = rows.length;
-    const totalIncomeFromPayouts = (payoutMembers ?? [])
-      .filter((pm: any) => pm.member_id === m.id)
-      .reduce((sum: number, pm: any) => sum + Number(pm.amount), 0);
-    return { ...m, projectCount, totalIncome: totalIncomeFromPayouts };
-  });
-  memberStats.sort((a: any, b: any) => b.totalIncome - a.totalIncome);
 
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   const now = new Date();
@@ -175,13 +163,7 @@ export default async function AdminDashboardPage() {
     .sort((a, b) => b.total - a.total)
     .slice(0, 10);
 
-  // --- Hari Ini: Attention items ---
-  const todayStr = new Date().toISOString().split("T")[0];
-
-  const overdueTasks = allTasks
-    .filter((t: any) => t.due_date && t.due_date < todayStr && t.status !== "completed")
-    .map((t: any) => ({ id: Number(t.id), title: t.title || "Untitled", due_date: t.due_date }));
-
+  // --- Menunggu Anda ---
   const allPayouts = (payouts ?? []) as any[];
   const pendingPayouts = allPayouts
     .filter((p: any) => p.status !== "paid" && !p.finalized_at)
@@ -223,26 +205,19 @@ export default async function AdminDashboardPage() {
   return (
     <DashboardClient
       firstName={firstName}
-      allProjects={allProjects}
+      kasRiil={kasRiil}
+      monthIncome={monthIncome}
+      monthExpense={monthExpense}
       monthly={monthly}
       statusData={statusData}
-      totalRevenue={totalRevenue}
-      kasRiil={kasRiil}
-      activeCount={activeCount}
-      completedCount={completedCount}
-      paidCount={paidCount}
-      memberStats={memberStats}
-      journalCount={journalEntries.length}
-      totalJournalDebit={totalJournalDebit}
-      totalJournalCredit={totalJournalCredit}
-      accountCount={accountList.length}
       expenseByKategori={expenseByKategori}
       expenseColors={EXPENSE_COLORS}
       incomeByClient={incomeByClient}
       payoutByMember={payoutByMember}
       taskByAssignee={taskByAssignee}
-      overdueTasks={overdueTasks}
       pendingPayouts={pendingPayouts}
+      openBills={openBills}
+      phaseColumns={phaseColumns}
       myTaskGroups={myTaskGroups}
     />
   );

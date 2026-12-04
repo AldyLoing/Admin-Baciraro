@@ -190,14 +190,14 @@ export default function BookkeepingClient({ entries, accounts, isAdmin }: Props)
     <>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Buku Besar</h1>
-          <p className="text-white/50 mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Buku Besar</h1>
+          <p className="text-ink-2 mt-1">
             Ringkasan pembukuan per kategori — sesuai format Bookkeeping.
           </p>
         </div>
         <button
           onClick={exportExcel}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 bg-surface text-white/70 text-sm font-medium hover:bg-white/5 transition"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line bg-surface text-ink-2 text-sm font-medium hover:bg-surface-2 transition"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -206,20 +206,20 @@ export default function BookkeepingClient({ entries, accounts, isAdmin }: Props)
         </button>
       </div>
 
-      <div className="bg-surface rounded-xl border border-white/10 p-5 mb-8">
+      <div className="bg-surface rounded-xl border border-line p-5 mb-8">
         <div className="flex items-center justify-between">
-          <p className="text-sm text-white/50">Total Semua Transaksi</p>
-          <p className="text-2xl font-bold text-white">{formatRupiah(grandTotal)}</p>
+          <p className="text-sm text-ink-2">Total Semua Transaksi</p>
+          <p className="text-2xl font-bold text-ink">{formatRupiah(grandTotal)}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         {summary.filter((c) => c.total > 0).map((cat) => (
-          <div key={cat.category} className="bg-surface rounded-xl border border-white/10 p-5 relative overflow-hidden">
+          <div key={cat.category} className="bg-surface rounded-xl border border-line p-5 relative overflow-hidden">
             <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${CATEGORY_COLORS[cat.category]}`} />
-            <p className="text-sm text-white/50">{cat.category}</p>
-            <p className="text-xl font-bold text-white mt-1">{formatRupiah(cat.total)}</p>
-            <p className="text-xs text-white/55 mt-1">{cat.items.length} transaksi</p>
+            <p className="text-sm text-ink-2">{cat.category}</p>
+            <p className="text-xl font-bold text-ink mt-1">{formatRupiah(cat.total)}</p>
+            <p className="text-xs text-ink-2 mt-1">{cat.items.length} transaksi</p>
           </div>
         ))}
       </div>
@@ -228,13 +228,13 @@ export default function BookkeepingClient({ entries, accounts, isAdmin }: Props)
         <div key={cat.category} className="mb-8">
           <div className="flex items-center gap-2 mb-3">
             <div className={`w-1 h-5 rounded-full bg-gradient-to-b ${CATEGORY_COLORS[cat.category]}`} />
-            <h2 className="text-lg font-semibold text-white">{cat.category}</h2>
-            <span className="text-sm text-white/55 ml-auto">{formatRupiah(cat.total)}</span>
+            <h2 className="text-lg font-semibold text-ink">{cat.category}</h2>
+            <span className="text-sm text-ink-2 ml-auto">{formatRupiah(cat.total)}</span>
           </div>
-          <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+          <div className="bg-surface rounded-xl border border-line overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                <tr className="text-left text-xs text-ink-2 border-b border-line">
                   <th className="px-4 py-3 font-medium">Tanggal</th>
                   <th className="px-4 py-3 font-medium">Uraian</th>
                   <th className="px-4 py-3 font-medium">REF</th>
@@ -243,20 +243,20 @@ export default function BookkeepingClient({ entries, accounts, isAdmin }: Props)
               </thead>
               <tbody>
                 {cat.items.map((item, idx) => (
-                  <tr key={idx} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="px-4 py-3 text-white/60 whitespace-nowrap">
+                  <tr key={idx} className="border-b border-line-soft hover:bg-surface-2">
+                    <td className="px-4 py-3 text-ink-2 whitespace-nowrap">
                       {new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(item.date))}
                     </td>
-                    <td className="px-4 py-3 text-white">{item.description}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-white/50 whitespace-nowrap">{item.reference || "-"}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-white whitespace-nowrap">{formatRupiah(item.amount)}</td>
+                    <td className="px-4 py-3 text-ink">{item.description}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-ink-2 whitespace-nowrap">{item.reference || "-"}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-ink whitespace-nowrap">{formatRupiah(item.amount)}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t border-white/10">
-                  <td colSpan={3} className="px-4 py-3 text-sm font-semibold text-white/70">Total {cat.category}</td>
-                  <td className="px-4 py-3 text-right font-bold text-white">{formatRupiah(cat.total)}</td>
+                <tr className="border-t border-line">
+                  <td colSpan={3} className="px-4 py-3 text-sm font-semibold text-ink-2">Total {cat.category}</td>
+                  <td className="px-4 py-3 text-right font-bold text-ink">{formatRupiah(cat.total)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -265,11 +265,11 @@ export default function BookkeepingClient({ entries, accounts, isAdmin }: Props)
       ))}
 
       <div className="mt-8">
-        <h2 className="text-lg font-semibold text-white mb-3">Saldo Akun (Neraca)</h2>
-        <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+        <h2 className="text-lg font-semibold text-ink mb-3">Saldo Akun (Neraca)</h2>
+        <div className="bg-surface rounded-xl border border-line overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-white/50 border-b border-white/10">
+              <tr className="text-left text-xs text-ink-2 border-b border-line">
                 <th className="px-4 py-3 font-medium">Akun</th>
                 <th className="px-4 py-3 font-medium">Tipe</th>
                 <th className="px-4 py-3 font-medium text-right">Debit</th>
@@ -280,18 +280,18 @@ export default function BookkeepingClient({ entries, accounts, isAdmin }: Props)
             <tbody>
               {balances.map((b) => {
                 const typeLabel: Record<string, string> = { asset: "Aset", liability: "Kewajiban", equity: "Ekuitas", revenue: "Pendapatan", expense: "Beban" };
-                const typeColor: Record<string, string> = { asset: "bg-blue-500/10 text-blue-400", liability: "bg-red-500/10 text-red-400", equity: "bg-purple-500/10 text-purple-400", revenue: "bg-emerald-500/10 text-emerald-400", expense: "bg-amber-500/10 text-amber-400" };
+                const typeColor: Record<string, string> = { asset: "bg-blue-500/10 text-info", liability: "bg-red-500/10 text-bad", equity: "bg-purple-500/10 text-violet", revenue: "bg-emerald-500/10 text-ok", expense: "bg-amber-500/10 text-warn" };
                 return (
-                  <tr key={b.name} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="px-4 py-3 font-medium text-white">{b.name}</td>
+                  <tr key={b.name} className="border-b border-line-soft hover:bg-surface-2">
+                    <td className="px-4 py-3 font-medium text-ink">{b.name}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${typeColor[b.type]}`}>
                         {typeLabel[b.type] ?? b.type}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right text-blue-400 whitespace-nowrap">{b.debit > 0 ? formatRupiah(b.debit) : "-"}</td>
-                    <td className="px-4 py-3 text-right text-purple-400 whitespace-nowrap">{b.credit > 0 ? formatRupiah(b.credit) : "-"}</td>
-                    <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap ${b.balance >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                    <td className="px-4 py-3 text-right text-info whitespace-nowrap">{b.debit > 0 ? formatRupiah(b.debit) : "-"}</td>
+                    <td className="px-4 py-3 text-right text-violet whitespace-nowrap">{b.credit > 0 ? formatRupiah(b.credit) : "-"}</td>
+                    <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap ${b.balance >= 0 ? "text-ok" : "text-bad"}`}>
                       {formatRupiah(b.balance)}
                     </td>
                   </tr>
@@ -299,11 +299,11 @@ export default function BookkeepingClient({ entries, accounts, isAdmin }: Props)
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t border-white/10">
-                <td colSpan={2} className="px-4 py-3 text-sm font-semibold text-white/70">Total</td>
-                <td className="px-4 py-3 text-right font-bold text-blue-400">{formatRupiah(balances.reduce((s, b) => s + b.debit, 0))}</td>
-                <td className="px-4 py-3 text-right font-bold text-purple-400">{formatRupiah(balances.reduce((s, b) => s + b.credit, 0))}</td>
-                <td className="px-4 py-3 text-right font-bold text-white">{formatRupiah(balances.reduce((s, b) => s + b.balance, 0))}</td>
+              <tr className="border-t border-line">
+                <td colSpan={2} className="px-4 py-3 text-sm font-semibold text-ink-2">Total</td>
+                <td className="px-4 py-3 text-right font-bold text-info">{formatRupiah(balances.reduce((s, b) => s + b.debit, 0))}</td>
+                <td className="px-4 py-3 text-right font-bold text-violet">{formatRupiah(balances.reduce((s, b) => s + b.credit, 0))}</td>
+                <td className="px-4 py-3 text-right font-bold text-ink">{formatRupiah(balances.reduce((s, b) => s + b.balance, 0))}</td>
               </tr>
             </tfoot>
           </table>

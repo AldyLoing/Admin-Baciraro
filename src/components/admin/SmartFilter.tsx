@@ -39,14 +39,14 @@ export default function SmartFilter({ fields, values, onChange, onReset }: Props
       <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 text-sm text-white/60 hover:text-white hover:border-white/20 transition"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg border border-line text-sm text-ink-2 hover:text-ink hover:border-line-2 transition"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
           </svg>
           Filter
           {activeCount > 0 && (
-            <span className="px-1.5 py-0.5 text-xs font-bold bg-brand text-white rounded-full">
+            <span className="px-1.5 py-0.5 text-xs font-bold bg-brand text-on-brand rounded-full">
               {activeCount}
             </span>
           )}
@@ -55,7 +55,7 @@ export default function SmartFilter({ fields, values, onChange, onReset }: Props
         {activeCount > 0 && (
           <button
             onClick={reset}
-            className="px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 transition"
+            className="px-3 py-2 rounded-lg text-sm text-bad hover:bg-red-500/10 transition"
           >
             Reset
           </button>
@@ -71,10 +71,10 @@ export default function SmartFilter({ fields, values, onChange, onReset }: Props
           return (
             <span
               key={field.key}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-white/70"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 border border-line text-xs text-ink-2"
             >
               {field.label}: {label}
-              <button onClick={() => updateField(field.key, "")} className="text-white/55 hover:text-white">
+              <button onClick={() => updateField(field.key, "")} className="text-ink-2 hover:text-ink">
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -86,15 +86,15 @@ export default function SmartFilter({ fields, values, onChange, onReset }: Props
 
       {/* Expanded filter panel */}
       {expanded && (
-        <div className="mt-3 p-4 rounded-lg bg-surface border border-white/10 grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="mt-3 p-4 rounded-lg bg-surface border border-line grid grid-cols-2 md:grid-cols-4 gap-3">
           {fields.map((field) => (
             <div key={field.key}>
-              <label className="block text-xs text-white/50 mb-1">{field.label}</label>
+              <label className="block text-xs text-ink-2 mb-1">{field.label}</label>
               {field.type === "select" ? (
                 <select
                   value={values[field.key] || ""}
                   onChange={(e) => updateField(field.key, e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-white/20 transition"
+                  className="w-full px-3 py-2 rounded-lg bg-surface-2 border border-line text-sm text-ink outline-none focus:border-line-2 transition"
                 >
                   <option value="">Semua</option>
                   {field.options?.map((opt) => (
@@ -106,7 +106,7 @@ export default function SmartFilter({ fields, values, onChange, onReset }: Props
                   type="date"
                   value={values[field.key] || ""}
                   onChange={(e) => updateField(field.key, e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-white/20 transition"
+                  className="w-full px-3 py-2 rounded-lg bg-surface-2 border border-line text-sm text-ink outline-none focus:border-line-2 transition"
                 />
               ) : (
                 <input
@@ -114,7 +114,7 @@ export default function SmartFilter({ fields, values, onChange, onReset }: Props
                   value={values[field.key] || ""}
                   onChange={(e) => updateField(field.key, e.target.value)}
                   placeholder={field.placeholder || ""}
-                  className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white outline-none focus:border-white/20 transition placeholder:text-white/55"
+                  className="w-full px-3 py-2 rounded-lg bg-surface-2 border border-line text-sm text-ink outline-none focus:border-line-2 transition placeholder:text-ink-2"
                 />
               )}
             </div>

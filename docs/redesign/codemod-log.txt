@@ -1,0 +1,111 @@
+  303 border-white/10
+  227 text-white
+  220 text-white/55
+  194 text-white/50
+  119 text-red-(300|400)
+  110 text-white/70
+  105 text-white/60
+  104 text-(emerald|green)-(300|400)
+   76 hover:bg-white/5
+   59 bg-white/5
+   51 text-white/40
+   43 text-blue-(300|400)
+   43 border-white/5
+   33 text-[#E9A64E]
+   29 bg-[#151515]
+   28 border-white/20
+   25 text-(amber|yellow)-(300|400)
+   25 bg-white/10
+   22 hover:text-white
+   22 text-white/30
+   17 bg-[#0d0d0d]
+   14 text-white/80
+   13 text-purple-(300|400)
+   13 border-[#D97A2B]
+   13 bg-[#D97A2B]
+   10 text-white/25
+    9 text-orange-(300|400)
+    9 bg-[#D97A2B]/10
+    8 bg-gradient-to-r from-[#C44A3A] to-[#D97A2B]
+    7 hover:bg-white/10
+    4 bg-[#2e1414]
+    4 bg-[#111]
+    4 border-white/15
+    3 text-[#c4b5fd]
+    3 bg-[#2b220c]
+    3 bg-white/[0.08]
+    3 border-[#D97A2B]/40
+    3 bg-[#D97A2B]/5
+    3 border-[#D97A2B]/30
+    3 hover:text-white/60
+    3 hover:bg-white/20
+    2 bg-white/[0.06]
+    2 bg-[#26262b]
+    2 border-[#1f1f23]
+    2 bg-white/[0.03]
+    2 divide-white/5
+    2 ring-[#D97A2B]/20
+    2 border-[#D97A2B]/20
+    2 text-[#E9A64E]/70
+    2 border-white/30
+    2 hover:text-white/70
+    2 bg-[#0f2a1a]
+    2 text-[#c4c4cc]
+    1 hover:bg-white/[0.08]
+    1 bg-white/[0.02]
+    1 hover:text-white/50
+    1 bg-[#E9A64E]
+    1 text-white/20
+    1 bg-[#1a1a1a]
+    1 hover:border-[#E9A64E]/40
+    1 bg-[#17171a]
+    1 bg-white/[0.04]
+    1 border-[#52525b]
+    1 border-[#1c4a2e]
+    1 text-pink-(300|400)
+
+42 file DIUBAH.
+
+text-white dipertahankan (latar pekat di baris yang sama): 42
+  src/app/admin/(panel)/accounts/AccountsClient.tsx:259: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/inventori/InventoriClient.tsx:1572: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center
+  src/app/admin/(panel)/inventori/InventoriClient.tsx:1925: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60"
+  src/app/admin/(panel)/inventori/InventoriClient.tsx:2159: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center
+  src/app/admin/(panel)/inventori/InventoriClient.tsx:2320: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/inventori/InventoriClient.tsx:2584: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center
+  src/app/admin/(panel)/inventori/InventoriClient.tsx:2924: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center
+  src/app/admin/(panel)/inventori/InventoriClient.tsx:3132: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60"
+  src/app/admin/(panel)/journal/JournalClient.tsx:373: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/meetings/MeetingsClient.tsx:301: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/meetings/MeetingsClient.tsx:462: className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:opacity-90 transition">
+  src/app/admin/(panel)/members/MembersManager.tsx:236: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/members/page.tsx:52: paid: "bg-green-600 text-white",
+  src/app/admin/(panel)/members/page.tsx:155: <span className="text-xs px-1.5 py-0.5 rounded bg-brand text-white font-medium">ADMIN</span>
+  src/app/admin/(panel)/payouts/PayoutsClient.tsx:409: className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold shadow-lg shadow-orange-500/20 ho
+  src/app/admin/(panel)/payouts/PayoutsClient.tsx:571: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/payouts/PayoutsClient.tsx:590: className={`px-4 py-2 rounded-lg text-sm font-medium transition ${filter === f ? "bg-brand text-white" : "bg-surface border border-line text
+  src/app/admin/(panel)/payouts/PayoutsClient.tsx:725: className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-no
+  src/app/admin/(panel)/projects/ProjectsClient.tsx:31: paid: "bg-green-600 text-white",
+  src/app/admin/(panel)/projects/ProjectsClient.tsx:256: className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-50">
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:504: <button onClick={() => router.push(`/admin/payouts?project=${project.id}`)} className="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:534: <button onClick={saveProject} disabled={loading} className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transi
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:665: className="shrink-0 px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-60"
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:771: <button onClick={addExpense} disabled={expenseLoading} className="shrink-0 px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold 
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:890: <button type="button" onClick={() => setAddType("member")} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${addType === "
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:891: <button type="button" onClick={() => setAddType("external")} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${addType ===
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:905: <button onClick={addMemberRow} className="px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold hover:opacity-90 transition">Tamb
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:981: className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold shadow-lg shadow-orange-500/20 ho
+  src/app/admin/(panel)/projects/[id]/ProjectDetailClient.tsx:1068: <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#C44A3A] to-[#D97A2B] text-xs font-bo
+  src/app/admin/(panel)/projects/[id]/page.tsx:114: paid: "bg-green-600 text-white",
+  src/app/admin/(panel)/reports/ReportsClient.tsx:219: <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${p.status === "paid" ? "bg-green-600 text-white" : p.status === "completed" 
+  src/app/admin/(panel)/schedule/ScheduleClient.tsx:379: className={`px-3 py-2 text-sm font-medium transition ${viewMode === "list" ? "bg-brand text-white" : "text-ink-2 hover:bg-surface-2"}`}>
+  src/app/admin/(panel)/schedule/ScheduleClient.tsx:385: className={`px-3 py-2 text-sm font-medium transition ${viewMode === "kanban" ? "bg-brand text-white" : "text-ink-2 hover:bg-surface-2"}`}>
+  src/app/admin/(panel)/schedule/ScheduleClient.tsx:394: className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand text-white text-sm font-semibold shadow-lg shadow-orange-500/20 ho
+  src/app/admin/(panel)/schedule/ScheduleClient.tsx:468: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/schedule/ScheduleClient.tsx:489: ? "bg-brand text-white"
+  src/app/admin/(panel)/schedule/ScheduleClient.tsx:498: ? "bg-brand text-white"
+  src/app/admin/(panel)/sop/SopClient.tsx:220: <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#C44A3A] to-brand font-bold text-whit
+  src/app/admin/(panel)/templates/TemplatesClient.tsx:377: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/app/admin/(panel)/transactions/TransactionsClient.tsx:374: className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allo
+  src/components/admin/SmartFilter.tsx:49: <span className="px-1.5 py-0.5 text-xs font-bold bg-brand text-white rounded-full">
+  src/components/ui/Button.tsx:14: danger: "bg-red-600 text-white font-bold hover:bg-red-500",

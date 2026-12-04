@@ -29,17 +29,17 @@ const typeLabel: Record<string, string> = {
 };
 
 const typeColor: Record<string, string> = {
-  asset: "bg-blue-500/10 text-blue-400",
-  liability: "bg-red-500/10 text-red-400",
-  equity: "bg-purple-500/10 text-purple-400",
-  revenue: "bg-emerald-500/10 text-emerald-400",
-  expense: "bg-amber-500/10 text-amber-400",
+  asset: "bg-blue-500/10 text-info",
+  liability: "bg-red-500/10 text-bad",
+  equity: "bg-purple-500/10 text-violet",
+  revenue: "bg-emerald-500/10 text-ok",
+  expense: "bg-amber-500/10 text-warn",
 };
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand outline-none transition";
 const selectCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink focus:border-brand outline-none transition";
 
 export default function AccountsClient({ accounts, isAdmin }: Props) {
   const [rows, setRows] = useState(accounts);
@@ -180,8 +180,8 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
     <>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Daftar Akun</h1>
-          <p className="text-white/50 mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Daftar Akun</h1>
+          <p className="text-ink-2 mt-1">
             Chart of Accounts — sistem kode akun pembukuan.
           </p>
         </div>
@@ -199,18 +199,18 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
       </div>
 
       {error && (
-        <div className="mb-6 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
+        <div className="mb-6 text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
       )}
       {success && (
-        <div className="mb-6 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
+        <div className="mb-6 text-sm text-ok bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
       )}
 
       {showForm && isAdmin && (
-        <form onSubmit={save} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
-          <h2 className="font-semibold text-white">{editingId ? "Ubah Akun" : "Tambah Akun"}</h2>
+        <form onSubmit={save} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
+          <h2 className="font-semibold text-ink">{editingId ? "Ubah Akun" : "Tambah Akun"}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Kode Akun *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Kode Akun *</label>
               <input
                 type="number"
                 value={form.code}
@@ -221,7 +221,7 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Nama Akun *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Nama Akun *</label>
               <input
                 type="text"
                 value={form.name}
@@ -231,7 +231,7 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Tipe Akun *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Tipe Akun *</label>
               <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className={selectCls}>
                 <option value="asset">Aset</option>
                 <option value="liability">Kewajiban</option>
@@ -241,7 +241,7 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Akun Induk (opsional)</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Akun Induk (opsional)</label>
               <select value={form.parent_code} onChange={(e) => setForm({ ...form, parent_code: e.target.value })} className={selectCls}>
                 <option value="">Tidak ada</option>
                 {rows.map((a) => (
@@ -256,7 +256,7 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
+              className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
             >
               {saving && (
                 <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -268,7 +268,7 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+              className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
             >
               Batal
             </button>
@@ -290,12 +290,12 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
                 <span className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${typeColor[type]}`}>
                   {typeLabel[type]}
                 </span>
-                <span className="text-xs text-white/55">{items.length} akun</span>
+                <span className="text-xs text-ink-2">{items.length} akun</span>
               </div>
-              <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+              <div className="bg-surface rounded-xl border border-line overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                    <tr className="text-left text-xs text-ink-2 border-b border-line">
                       <th className="px-4 py-3 font-medium">Kode</th>
                       <th className="px-4 py-3 font-medium">Nama Akun</th>
                       <th className="px-4 py-3 font-medium">Tipe</th>
@@ -305,27 +305,27 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
                   </thead>
                   <tbody>
                     {items.map((a) => (
-                      <tr key={a.id} className="border-b border-white/5 hover:bg-white/5">
-                        <td className="px-4 py-3 font-mono text-white/80">{a.code}</td>
-                        <td className="px-4 py-3 font-medium text-white">{a.name}</td>
+                      <tr key={a.id} className="border-b border-line-soft hover:bg-surface-2">
+                        <td className="px-4 py-3 font-mono text-ink">{a.code}</td>
+                        <td className="px-4 py-3 font-medium text-ink">{a.name}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${typeColor[a.type]}`}>
                             {typeLabel[a.type]}
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${a.is_active ? "bg-emerald-500/10 text-emerald-400" : "bg-white/10 text-white/55"}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${a.is_active ? "bg-emerald-500/10 text-ok" : "bg-surface-sunk text-ink-2"}`}>
                             {a.is_active ? "Aktif" : "Nonaktif"}
                           </span>
                         </td>
                         {isAdmin && (
                           <td className="px-4 py-3 text-right">
-                            <button onClick={() => openEdit(a)} className="p-1.5 text-white/55 hover:text-brand-ink transition" aria-label="Ubah">
+                            <button onClick={() => openEdit(a)} className="p-1.5 text-ink-2 hover:text-brand-ink transition" aria-label="Ubah">
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                               </svg>
                             </button>
-                            <button onClick={() => remove(a.id)} className="p-1.5 text-white/55 hover:text-red-400 transition" aria-label="Nonaktifkan akun">
+                            <button onClick={() => remove(a.id)} className="p-1.5 text-ink-2 hover:text-bad transition" aria-label="Nonaktifkan akun">
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                               </svg>
@@ -342,7 +342,7 @@ export default function AccountsClient({ accounts, isAdmin }: Props) {
         })}
 
         {filtered.length === 0 && (
-          <div className="bg-surface rounded-xl border border-dashed border-white/20 p-16 text-center text-white/55">
+          <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center text-ink-2">
             <p className="text-lg font-medium mb-1">Belum ada akun</p>
             <p className="text-sm">Tambahkan akun untuk memulai pembukuan double-entry.</p>
           </div>

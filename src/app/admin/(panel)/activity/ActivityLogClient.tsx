@@ -22,22 +22,22 @@ type Props = {
 };
 
 const actionColor: Record<string, string> = {
-  create: "bg-emerald-500/10 text-emerald-400",
-  update: "bg-blue-500/10 text-blue-400",
-  delete: "bg-red-500/10 text-red-400",
-  login: "bg-purple-500/10 text-purple-400",
-  login_failed: "bg-red-500/10 text-red-400",
-  logout: "bg-white/10 text-white/50",
-  export: "bg-orange-500/10 text-orange-400",
-  import: "bg-orange-500/10 text-orange-400",
+  create: "bg-emerald-500/10 text-ok",
+  update: "bg-blue-500/10 text-info",
+  delete: "bg-red-500/10 text-bad",
+  login: "bg-purple-500/10 text-violet",
+  login_failed: "bg-red-500/10 text-bad",
+  logout: "bg-surface-sunk text-ink-2",
+  export: "bg-orange-500/10 text-brand-ink",
+  import: "bg-orange-500/10 text-brand-ink",
   connect: "bg-teal-500/10 text-teal-400",
-  disconnect: "bg-white/10 text-white/50",
-  finalize: "bg-amber-500/10 text-amber-400",
+  disconnect: "bg-surface-sunk text-ink-2",
+  finalize: "bg-amber-500/10 text-warn",
   distribute: "bg-teal-500/10 text-teal-400",
-  void: "bg-red-500/10 text-red-400",
+  void: "bg-red-500/10 text-bad",
   sync: "bg-sky-500/10 text-sky-400",
-  complete: "bg-emerald-500/10 text-emerald-400",
-  backfill: "bg-white/10 text-white/50",
+  complete: "bg-emerald-500/10 text-ok",
+  backfill: "bg-surface-sunk text-ink-2",
 };
 
 const actionLabel: Record<string, string> = {
@@ -159,33 +159,33 @@ export default function ActivityLogClient({ activities }: Props) {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl font-bold text-white">Log Aktivitas</h1>
-        <p className="text-white/50 mt-1">
+        <h1 className="text-2xl md:text-3xl font-bold text-ink">Log Aktivitas</h1>
+        <p className="text-ink-2 mt-1">
           Riwayat aktivitas admin dan perubahan data di sistem. Setiap aksi tercatat permanen
           beserta nilai sebelum &amp; sesudah perubahan (tidak bisa dihapus).
         </p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Total Aktivitas</p>
-          <p className="text-xl font-bold text-white mt-1">{activities.length}</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Total Aktivitas</p>
+          <p className="text-xl font-bold text-ink mt-1">{activities.length}</p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Hari Ini</p>
-          <p className="text-xl font-bold text-blue-400 mt-1">
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Hari Ini</p>
+          <p className="text-xl font-bold text-info mt-1">
             {activities.filter((a) => a.created_at.slice(0, 10) === new Date().toISOString().slice(0, 10)).length}
           </p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Pembuatan</p>
-          <p className="text-xl font-bold text-emerald-400 mt-1">
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Pembuatan</p>
+          <p className="text-xl font-bold text-ok mt-1">
             {activities.filter((a) => a.action === "create").length}
           </p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Penghapusan</p>
-          <p className="text-xl font-bold text-red-400 mt-1">
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Penghapusan</p>
+          <p className="text-xl font-bold text-bad mt-1">
             {activities.filter((a) => a.action === "delete").length}
           </p>
         </div>
@@ -201,7 +201,7 @@ export default function ActivityLogClient({ activities }: Props) {
         <select
           value={actionFilter}
           onChange={(e) => { setActionFilter(e.target.value); setPage(1); }}
-          className="bg-surface border border-white/10 rounded-lg px-3 py-2 text-sm text-white/80 focus:outline-none focus:border-brand-ink"
+          className="bg-surface border border-line rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-brand-ink"
         >
           <option value="">Semua aksi</option>
           {actionOptions.map((a) => (
@@ -211,7 +211,7 @@ export default function ActivityLogClient({ activities }: Props) {
         <select
           value={userFilter}
           onChange={(e) => { setUserFilter(e.target.value); setPage(1); }}
-          className="bg-surface border border-white/10 rounded-lg px-3 py-2 text-sm text-white/80 focus:outline-none focus:border-brand-ink"
+          className="bg-surface border border-line rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-brand-ink"
         >
           <option value="">Semua pengguna</option>
           {userOptions.map((u) => (
@@ -221,16 +221,16 @@ export default function ActivityLogClient({ activities }: Props) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-surface rounded-xl border border-dashed border-white/20 p-16 text-center text-white/55">
+        <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center text-ink-2">
           <p className="text-lg font-medium mb-1">Belum ada aktivitas</p>
           <p className="text-sm">Aktivitas akan tercatat saat ada perubahan data.</p>
         </div>
       ) : (
         <>
-          <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+          <div className="bg-surface rounded-xl border border-line overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                <tr className="text-left text-xs text-ink-2 border-b border-line">
                   <th className="px-4 py-3 font-medium">Waktu</th>
                   <th className="px-4 py-3 font-medium">Pengguna</th>
                   <th className="px-4 py-3 font-medium">Aksi</th>
@@ -249,28 +249,28 @@ export default function ActivityLogClient({ activities }: Props) {
                     <tr
                       key={a.id}
                       onClick={() => setExpandedId(isExpanded ? null : a.id)}
-                      className={`border-b border-white/5 hover:bg-white/5 cursor-pointer ${isExpanded ? "bg-white/5" : ""}`}
+                      className={`border-b border-line-soft hover:bg-surface-2 cursor-pointer ${isExpanded ? "bg-surface-2" : ""}`}
                     >
-                      <td className="px-4 py-3 text-white/60 whitespace-nowrap">
+                      <td className="px-4 py-3 text-ink-2 whitespace-nowrap">
                         {formatDateTime(a.created_at)}
                       </td>
-                      <td className="px-4 py-3 text-white font-medium whitespace-nowrap">
+                      <td className="px-4 py-3 text-ink font-medium whitespace-nowrap">
                         {a.user_name}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${actionColor[a.action] ?? "bg-white/10 text-white/50"}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${actionColor[a.action] ?? "bg-surface-sunk text-ink-2"}`}>
                           {actionLabel[a.action] ?? a.action}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-white/60 whitespace-nowrap">
+                      <td className="px-4 py-3 text-ink-2 whitespace-nowrap">
                         {entityLabel[a.entity_type] ?? a.entity_type}
                       </td>
-                      <td className="px-4 py-3 text-white whitespace-nowrap max-w-[220px] truncate">
+                      <td className="px-4 py-3 text-ink whitespace-nowrap max-w-[220px] truncate">
                         {a.entity_name}
                       </td>
-                      <td className="px-4 py-3 text-white/55 text-xs max-w-[260px]">
+                      <td className="px-4 py-3 text-ink-2 text-xs max-w-[260px]">
                         {hasSnapshot && (
-                          <span className="mr-1.5 px-1.5 py-0.5 rounded bg-white/10 text-white/50 whitespace-nowrap">
+                          <span className="mr-1.5 px-1.5 py-0.5 rounded bg-surface-sunk text-ink-2 whitespace-nowrap">
                             {isExpanded ? "Tutup" : "Lihat sebelum/sesudah"}
                           </span>
                         )}
@@ -280,34 +280,34 @@ export default function ActivityLogClient({ activities }: Props) {
                       </td>
                     </tr>,
                     isExpanded ? (
-                      <tr key={`${a.id}-detail`} className="border-b border-white/5 bg-black/30">
+                      <tr key={`${a.id}-detail`} className="border-b border-line-soft bg-black/30">
                         <td colSpan={6} className="px-4 py-4">
                           {hasSnapshot ? (
                             <div className="grid md:grid-cols-2 gap-4">
                               <div>
-                                <p className="text-xs uppercase tracking-wide text-red-400/80 font-semibold mb-1">
+                                <p className="text-xs uppercase tracking-wide text-bad font-semibold mb-1">
                                   Sebelum
                                 </p>
-                                <pre className="text-xs text-white/70 bg-black/40 border border-white/10 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                                <pre className="text-xs text-ink-2 bg-black/40 border border-line rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
                                   {parsed && "before" in parsed ? pretty(parsed.before) : "—"}
                                 </pre>
                               </div>
                               <div>
-                                <p className="text-xs uppercase tracking-wide text-emerald-400/80 font-semibold mb-1">
+                                <p className="text-xs uppercase tracking-wide text-ok font-semibold mb-1">
                                   Sesudah
                                 </p>
-                                <pre className="text-xs text-white/70 bg-black/40 border border-white/10 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                                <pre className="text-xs text-ink-2 bg-black/40 border border-line rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
                                   {parsed && "after" in parsed ? pretty(parsed.after) : "—"}
                                 </pre>
                               </div>
                             </div>
                           ) : (
-                            <pre className="text-xs text-white/70 bg-black/40 border border-white/10 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
+                            <pre className="text-xs text-ink-2 bg-black/40 border border-line rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words">
                               {parsed ? pretty(parsed) : "—"}
                             </pre>
                           )}
                           {hasSnapshot && summary && (
-                            <p className="text-xs text-white/55 mt-2">{summary}</p>
+                            <p className="text-xs text-ink-2 mt-2">{summary}</p>
                           )}
                         </td>
                       </tr>
