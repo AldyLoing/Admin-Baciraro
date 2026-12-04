@@ -5,7 +5,7 @@ export type NavSub = { href: string; label: string };
 export type Space = { key: SpaceKey; label: string; href: string; icon: IconName; match: string[]; subs: NavSub[] };
 
 export const SPACES: Space[] = [
-  { key: "beranda", label: "Beranda", href: "/admin", icon: "dash", match: [], subs: [] },
+  { key: "beranda", label: "Beranda", href: "/admin", icon: "home", match: [], subs: [] },
   { key: "project", label: "Project", href: "/admin/projects", icon: "folder",
     match: ["/admin/projects", "/admin/templates"],
     subs: [
@@ -13,7 +13,7 @@ export const SPACES: Space[] = [
       { href: "/admin/projects/new", label: "Project baru" },
       { href: "/admin/templates", label: "Template" },
     ] },
-  { key: "produksi", label: "Produksi", href: "/admin/produksi", icon: "sop",
+  { key: "produksi", label: "Produksi", href: "/admin/produksi", icon: "factory",
     match: ["/admin/produksi", "/admin/schedule", "/admin/sop", "/admin/inventori"],
     subs: [
       { href: "/admin/produksi", label: "Lantai kerja" },
