@@ -3,6 +3,7 @@ import { requireAdmin } from "@/utils/admin";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { calculateDistribution } from "@/lib/admin/format";
 import { payoutExpenseAmount, sumAllocatedExpense, sumOperationalExpense } from "@/lib/admin/finance";
+import { deriveProjectPhase } from "@/lib/admin/phase";
 import ProjectDetailClient from "./ProjectDetailClient";
 
 export const revalidate = 30;
@@ -107,6 +108,15 @@ export default async function ProjectDetailPage({
   );
   const sisaTagihan = Math.max(0, round2(totalValue - paidKlien));
 
+  const phase = deriveProjectPhase({
+    status: project.status,
+    taskStatuses: (tasks ?? []).map((t: { status: string }) => t.status),
+    sisaTagihan,
+    payoutStatuses: (payouts ?? []).map((p: { status: string }) => p.status),
+    completedAt: project.completed_at ?? null,
+  });
+  const sudahDibagi = (payouts ?? []).filter((p: { status: string }) => p.status === "paid").reduce((s: number, p: { net_amount: number }) => s + (Number(p.net_amount) || 0), 0);
+
   const statusLabel: Record<string, string> = { active: "Aktif", completed: "Selesai", paid: "Dibayar" };
   const statusColor: Record<string, string> = {
     active: "bg-blue-500/10 text-info",
@@ -171,6 +181,8 @@ export default async function ProjectDetailPage({
           status: i.status ?? "active", payout_id: i.payout_id == null ? null : Number(i.payout_id),
         }))}
         sisaTagihan={sisaTagihan}
+        phase={phase}
+        sudahDibagi={sudahDibagi}
         paidKlien={paidKlien}
         totalIncome={totalIncome}
         totalExpense={operationalExpense}

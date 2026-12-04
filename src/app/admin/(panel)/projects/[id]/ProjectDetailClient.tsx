@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatRupiah, formatDate, KAS_PERCENT } from "@/lib/admin/format";
 import { isPayoutExpense } from "@/lib/admin/finance";
+import ProjectSummaryHeader from "@/components/admin/ProjectSummaryHeader";
+import type { ProjectPhase } from "@/lib/admin/phase";
 
 type Project = {
   id: string;
@@ -54,6 +56,8 @@ type Props = {
   installments: InstallmentRow[];
   tasks: TaskRow[];
   sisaTagihan: number;
+  phase: ProjectPhase;
+  sudahDibagi: number;
   paidKlien: number;
   totalIncome: number;
   totalExpense: number;
@@ -160,6 +164,8 @@ export default function ProjectDetailClient({
   installments: initialInstallments,
   tasks,
   sisaTagihan,
+  phase,
+  sudahDibagi,
   paidKlien,
   totalIncome,
   totalExpense,
@@ -536,6 +542,8 @@ export default function ProjectDetailClient({
           </div>
         </div>
       )}
+
+      <ProjectSummaryHeader phase={phase} totalValue={Number(project.total_value) || 0} sisaTagihan={sisaTagihan} sudahDibagi={sudahDibagi} />
 
       {/* Tabs */}
       <div className="flex items-center gap-1 mb-6 border-b border-line overflow-x-auto">
