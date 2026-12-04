@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 export const APP_TIME_ZONE = "Asia/Makassar";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
@@ -31,9 +29,3 @@ export function dueInfo(due: string | null, today: string | null, tomorrow: stri
 }
 /** Kelas warna per nada (pakai token). */
 export const DUE_CLASS: Record<DueTone, string> = { late: "text-bad", today: "text-warn", soon: "text-ink", normal: "text-ink-2" };
-
-const noop = () => () => {};
-/** "YYYY-MM-DD" hari ini di klien; null saat render server (hindari hydration mismatch). */
-export function useTodayIso(): string | null {
-  return useSyncExternalStore(noop, () => isoLocal(new Date()), () => null);
-}

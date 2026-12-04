@@ -9,7 +9,8 @@ import Badge from "@/components/ui/Badge";
 import Icon from "@/components/ui/Icon";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
-import { addDaysIso, dueInfo, useTodayIso, type DueTone } from "@/lib/admin/due";
+import { addDaysIso, dueInfo, type DueTone } from "@/lib/admin/due";
+import { useTodayIso } from "@/lib/admin/use-today";
 
 export type MyTaskStatus = "pending" | "active" | "completed";
 export type MyTask = { id: number; title: string; status: MyTaskStatus; dueDate: string | null };

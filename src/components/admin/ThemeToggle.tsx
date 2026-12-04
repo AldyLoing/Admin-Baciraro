@@ -1,7 +1,8 @@
 "use client";
 
 import Icon from "@/components/ui/Icon";
-import { setTheme, useTheme } from "@/lib/theme";
+import { setTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/use-theme";
 import { cn } from "@/lib/utils";
 
 export default function ThemeToggle() {

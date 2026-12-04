@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
-import { useTodayIso } from "@/lib/admin/due";
+import { useTodayIso } from "@/lib/admin/use-today";
 import type { OpenBill } from "@/lib/admin/project-board";
 import DashboardCharts from "@/components/admin/DashboardCharts";
 import MyTasksCard, { type MyTaskGroup } from "@/components/admin/MyTasksCard";
