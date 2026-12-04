@@ -11,9 +11,9 @@ type Props =
   | { type: "distribution"; data: DistData[] };
 
 const tooltipStyle = {
-  contentStyle: { backgroundColor: "#1a1a1a", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", fontSize: "12px" },
-  labelStyle: { color: "#fff" },
-  itemStyle: { color: "#ccc" },
+  contentStyle: { backgroundColor: "var(--bc-surface)", border: "1px solid var(--bc-line-2)", borderRadius: "8px", fontSize: "12px", color: "var(--bc-ink)" },
+  labelStyle: { color: "var(--bc-ink)" },
+  itemStyle: { color: "var(--bc-ink-2)" },
 };
 
 function TrendChart({ data }: { data: TrendData[] }) {
@@ -24,6 +24,7 @@ function TrendChart({ data }: { data: TrendData[] }) {
   });
 
   return (
+    <div className="text-ink-2">
     <ResponsiveContainer width="100%" height={300}>
       <AreaChart data={formatted} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
         <defs>
@@ -36,29 +37,32 @@ function TrendChart({ data }: { data: TrendData[] }) {
             <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-        <XAxis dataKey="label" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} axisLine={false} tickLine={false} />
-        <YAxis tickFormatter={(v) => formatRupiah(v)} tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
+        <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.15} />
+        <XAxis dataKey="label" tick={{ fill: "currentColor", fontSize: 11 }} axisLine={false} tickLine={false} />
+        <YAxis tickFormatter={(v) => formatRupiah(v)} tick={{ fill: "currentColor", fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
         <Tooltip formatter={(v) => formatRupiah(Array.isArray(v) ? v[0] : v)} {...tooltipStyle} />
-        <Legend wrapperStyle={{ color: "rgba(255,255,255,0.6)", fontSize: "12px" }} />
+        <Legend wrapperStyle={{ color: "currentColor", fontSize: "12px" }} />
         <Area type="monotone" dataKey="income" name="Pendapatan" stroke="#3b82f6" fill="url(#gradIncome)" strokeWidth={2} />
         <Area type="monotone" dataKey="expense" name="Pengeluaran" stroke="#ef4444" fill="url(#gradExpense)" strokeWidth={2} />
       </AreaChart>
     </ResponsiveContainer>
+    </div>
   );
 }
 
 function DistributionChart({ data }: { data: DistData[] }) {
   return (
+    <div className="text-ink-2">
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={data} layout="vertical" margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-        <XAxis type="number" tickFormatter={(v) => formatRupiah(v)} tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} axisLine={false} tickLine={false} />
-        <YAxis type="category" dataKey="name" tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 11 }} axisLine={false} tickLine={false} width={100} />
+        <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.15} />
+        <XAxis type="number" tickFormatter={(v) => formatRupiah(v)} tick={{ fill: "currentColor", fontSize: 11 }} axisLine={false} tickLine={false} />
+        <YAxis type="category" dataKey="name" tick={{ fill: "currentColor", fontSize: 11 }} axisLine={false} tickLine={false} width={100} />
         <Tooltip formatter={(v) => formatRupiah(Array.isArray(v) ? v[0] : v)} {...tooltipStyle} />
         <Bar dataKey="amount" name="Total Payout" fill="#D97A2B" radius={[0, 4, 4, 0]} barSize={20} />
       </BarChart>
     </ResponsiveContainer>
+    </div>
   );
 }
 
