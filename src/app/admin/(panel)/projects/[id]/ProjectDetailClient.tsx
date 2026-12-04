@@ -115,7 +115,7 @@ const productionStatusLabel: Record<string, string> = {
 };
 
 const productionStatusClass: Record<string, string> = {
-  pending: "bg-gray-500/10 text-gray-400",
+  pending: "bg-gray-500/10 text-ink-3",
   active: "bg-blue-500/10 text-info",
   completed: "bg-emerald-500/10 text-ok",
   cancelled: "bg-red-500/10 text-bad",

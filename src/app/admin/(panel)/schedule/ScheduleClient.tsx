@@ -40,13 +40,13 @@ type Props = {
 };
 
 const priorityColor: Record<string, string> = {
-  low: "bg-gray-500/10 text-gray-400",
+  low: "bg-gray-500/10 text-ink-3",
   medium: "bg-yellow-500/10 text-warn",
   high: "bg-red-500/10 text-bad",
 };
 
 const statusColor: Record<string, string> = {
-  pending: "bg-gray-500/10 text-gray-400",
+  pending: "bg-gray-500/10 text-ink-3",
   active: "bg-blue-500/10 text-info",
   completed: "bg-emerald-500/10 text-ok",
   cancelled: "bg-red-500/10 text-bad",
