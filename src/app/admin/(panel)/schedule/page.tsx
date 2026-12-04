@@ -65,6 +65,7 @@ export default async function AdminSchedulePage() {
         role: m.role,
         status: m.status || "active",
       }))}
+      currentUserId={admin?.id ?? 0}
       isAdmin={admin?.is_admin ?? false}
       icsConfigured={icsConfigured}
       oauthConfigured={oauthConfigured}

@@ -15,6 +15,7 @@ type Project = {
   status: string;
   created_at: string;
   completed_at: string | null;
+  attachments?: Attachment[] | string | null;
 };
 
 type Member = {
@@ -43,6 +44,7 @@ type Props = {
   members: Member[];
   allMembers: AllMember[];
   accounts: AccountInfo[];
+  currentUserId: number;
   isAdmin: boolean;
   statusLabel: Record<string, string>;
   statusColor: Record<string, string>;
@@ -71,12 +73,17 @@ const inputCls = "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-[#0d0d
 const selectCls = "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-[#0d0d0d] text-white focus:border-[#D97A2B] focus:ring-2 focus:ring-[#D97A2B]/20 outline-none transition";
 
 type Tab = "ringkasan" | "keuangan" | "anggota" | "produksi" | "dokumen" | "aktivitas";
-type ProductionTrack = "infinite-book" | "piala" | "handover" | "other";
+type ProductionTrack = "persiapan" | "infinite-book" | "piala" | "medali" | "stiker" | "target" | "handover" | "publikasi" | "other";
 
 const productionTracks: { key: ProductionTrack; label: string; badge: string }[] = [
+  { key: "persiapan", label: "Persiapan", badge: "border-white/10 bg-white/5 text-white/70" },
   { key: "infinite-book", label: "Infinite Book", badge: "border-[#D97A2B]/30 bg-[#D97A2B]/10 text-[#E9A64E]" },
   { key: "piala", label: "Piala", badge: "border-blue-500/20 bg-blue-500/10 text-blue-300" },
+  { key: "medali", label: "Medali", badge: "border-amber-500/20 bg-amber-500/10 text-amber-300" },
+  { key: "stiker", label: "Stiker", badge: "border-violet-500/20 bg-violet-500/10 text-violet-300" },
+  { key: "target", label: "Target Harian", badge: "border-orange-500/20 bg-orange-500/10 text-orange-300" },
   { key: "handover", label: "Serah Terima", badge: "border-emerald-500/20 bg-emerald-500/10 text-emerald-300" },
+  { key: "publikasi", label: "Publikasi Setelah Pengiriman", badge: "border-white/10 bg-white/5 text-white/50" },
   { key: "other", label: "Tugas Lain", badge: "border-white/10 bg-white/5 text-white/50" },
 ];
 
@@ -111,14 +118,19 @@ const productionStatusClass: Record<string, string> = {
 };
 
 function getProductionTrack(title: string): ProductionTrack {
+  if (/^Persiapan\b/i.test(title)) return "persiapan";
   if (/^Infinite Book\b/i.test(title)) return "infinite-book";
   if (/^Piala\b/i.test(title)) return "piala";
+  if (/^Medali\b/i.test(title)) return "medali";
+  if (/^Stiker\b/i.test(title)) return "stiker";
+  if (/^Target Harian\b/i.test(title)) return "target";
   if (/^Serahkan\b/i.test(title)) return "handover";
+  if (/^Publikasi\b/i.test(title)) return "publikasi";
   return "other";
 }
 
 function getStageCode(title: string): string | null {
-  const match = title.match(/^(?:Infinite Book|Piala)\s+(\d+)\s+-\s+/i);
+  const match = title.match(/^(?:Persiapan|Infinite Book|Piala|Medali|Stiker|Target Harian|Serahkan|Publikasi)\s+(\d+)\s+-\s+/i);
   if (match) return match[1];
   if (/^Piala\s*-\s*Kemas/i.test(title)) return "PACK";
   return null;
@@ -138,6 +150,7 @@ export default function ProjectDetailClient({
   members: initialMembers,
   allMembers,
   accounts,
+  currentUserId,
   isAdmin,
   statusLabel,
   statusColor,
@@ -158,6 +171,8 @@ export default function ProjectDetailClient({
   const router = useRouter();
   const [project, setProject] = useState(initialProject);
   const [members, setMembers] = useState(initialMembers);
+  const [taskRows, setTaskRows] = useState(tasks);
+  const [taskUpdating, setTaskUpdating] = useState<string | null>(null);
   const tx = initialTx;
   const [payouts] = useState(initialPayouts);
   const [activities] = useState(initialActivities);
@@ -183,7 +198,8 @@ export default function ProjectDetailClient({
   const [loading, setLoading] = useState(false);
   const [attachments, setAttachments] = useState<Attachment[]>(() => {
     try {
-      const parsed = JSON.parse((initialProject as Project & { attachments?: string | null }).attachments || "[]");
+      const value = initialProject.attachments;
+      const parsed = typeof value === "string" ? JSON.parse(value) : value ?? [];
       return Array.isArray(parsed) ? parsed.filter((a: { removed_at?: string | null }) => !a.removed_at) : [];
     } catch { return []; }
   });
@@ -202,6 +218,25 @@ export default function ProjectDetailClient({
 
   function showError(msg: string) { setError(msg); setSuccess(null); }
   function showSuccess(msg: string) { setSuccess(msg); setError(null); }
+
+  async function completeTask(task: TaskRow) {
+    if (!confirm(`Tandai "${task.title}" selesai?`)) return;
+    setTaskUpdating(task.id);
+    const res = await fetch("/api/admin/tasks", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: task.id, status: "completed" }),
+    });
+    const data = await res.json();
+    setTaskUpdating(null);
+    if (!res.ok || !data.ok) {
+      showError(data.error ?? "Gagal menandai tugas selesai.");
+      return;
+    }
+    setTaskRows((prev) => prev.map((row) => (row.id === task.id ? { ...row, status: "completed" } : row)));
+    showSuccess("Tugas ditandai selesai.");
+    router.refresh();
+  }
 
   async function saveProject() {
     setLoading(true);
@@ -414,17 +449,34 @@ export default function ProjectDetailClient({
   const productionGroups = productionTracks
     .map((track) => ({
       ...track,
-      tasks: tasks.filter((task) => getProductionTrack(task.title) === track.key),
+      tasks: taskRows.filter((task) => getProductionTrack(task.title) === track.key),
     }))
     .filter((track) => track.tasks.length > 0);
-  const completedProductionTasks = tasks.filter((task) => task.status === "completed").length;
-  const videoProductionTasks = tasks.filter((task) => /video/i.test(task.description ?? "")).length;
+  const completedProductionTasks = taskRows.filter((task) => task.status === "completed").length;
+  const videoProductionTasks = taskRows.filter((task) => /video/i.test(task.description ?? "")).length;
+  const isBiieProject = project.name === "Annual Games 2026 PT BIIE" && project.client_name === "PT BIIE";
+  const projectDocumentationRules = isBiieProject ? [
+    "Minimal 1 foto proses dan hasil setiap tahap/batch; tahap penting juga direkam sebagai video pendek.",
+    "Given mendokumentasikan proses. Aldy mendokumentasikan pekerjaan Given hanya saat tidak menjadi operator.",
+    "Saat dokumentator tidak tersedia, pilih anggota yang tidak menjadi operator atau atur jeda pengambilan yang aman.",
+    "Simpan berkas mentah per tanggal, produk, tahap, dan batch; jangan merekam sambil mengoperasikan alat.",
+    "Editing, artikel web, carousel, Reels, serta upload Instagram/TikTok/Facebook menyusul setelah barang dikirim.",
+  ] : documentationRules;
+  const projectDocumentationNotes = isBiieProject ? [
+    "Given sendiri mengerjakan pilah, cuci, jemur, dan seluruh pembelian ke luar. Marlon fokus QC dan pemeriksaan ulang.",
+    "Aldy mengoperasikan injeksi. Owen menangani pendinginan, pelepasan mould, dan perapian medali. Calvin melubangi medali.",
+    "Owen memotong papan hasil oven sesuai pola desain final yang disetujui, bukan ukuran usulan.",
+    "9 November: sampel dan penyesuaian ukuran Owen, lalu file ukuran fix/pola Given dan persetujuan klien sebelum potong massal.",
+    "Stiker: desain 9-10 November, pesan 11 November, terima/uji/pasang dan QC per batch 12 November. Percetakan harus mengonfirmasi selesai paling lambat tanggal 12 pagi.",
+    "Target kumulatif siap stiker: 10 November 9 rakitan piala/150 badan medali; 11 November 27 rakitan/285 badan. Produk lengkap, QC dan packing tanggal 12; diterima ekspedisi tanggal 13.",
+    "Target wajib diuji terhadap kapasitas nyata. Jangan melewati pengeringan, pendinginan, waktu kering finishing, atau QC; operator tidak dijadwalkan pada dua mesin bersamaan.",
+  ] : documentationNotes;
 
   const tabs: { key: Tab; label: string }[] = [
     { key: "ringkasan", label: "Ringkasan" },
     { key: "keuangan", label: "Keuangan" },
     { key: "anggota", label: "Anggota" },
-    ...(tasks.length > 0 ? [{ key: "produksi" as Tab, label: "Produksi" }] : []),
+    ...(taskRows.length > 0 ? [{ key: "produksi" as Tab, label: "Produksi" }] : []),
     { key: "dokumen", label: "Dokumen" },
     { key: "aktivitas", label: "Aktivitas" },
   ];
@@ -448,7 +500,7 @@ export default function ProjectDetailClient({
           <div className="flex gap-2">
             {isAdmin && (
               <>
-                {(project.status === "completed" || project.status === "paid") && !installments.some((inst) => inst.status !== "void") && (
+                {project.status === "paid" && !installments.some((inst) => inst.status !== "void") && !payouts.some((p) => p.status !== "cancelled") && (
                   <button onClick={() => router.push(`/admin/payouts?project=${project.id}`)} className="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">Buat Payout</button>
                 )}
                 <button onClick={() => { setEditing(!editing); setError(null); }} className="px-4 py-2.5 rounded-lg border border-white/10 text-white/60 text-sm font-medium hover:bg-white/5 transition">
@@ -900,7 +952,40 @@ export default function ProjectDetailClient({
 
       {/* Tab: Produksi */}
       {activeTab === "produksi" && (
-        <div className="space-y-5">
+        <div className="space-y-5" id="production-content">
+          <style>{`
+            @media print {
+              @page { size: A4 portrait; margin: 12mm; }
+              body { background: #fff !important; }
+              body * { visibility: hidden; }
+              #production-content, #production-content * { visibility: visible; }
+              #production-content { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; }
+              #production-content * { color: #111 !important; background: transparent !important; border-color: #d1d5db !important; box-shadow: none !important; text-shadow: none !important; }
+              #production-content .print-accent { color: #c44a3a !important; }
+              #production-content .no-print { display: none !important; }
+              #production-content article { break-inside: avoid; page-break-inside: avoid; border: 1px solid #d1d5db !important; }
+            }
+          `}</style>
+          <div className="hidden print:block border-b border-gray-300 pb-4">
+            <p className="print-accent text-xs font-semibold uppercase tracking-[0.2em]">BACIRARO · SOP Produksi</p>
+            <h1 className="mt-1 text-2xl font-bold">{project.name}</h1>
+            <p className="mt-1 text-sm">
+              Rencana dokumentasi {taskRows.length} tugas produksi
+              {project.client_name ? ` · ${project.client_name}` : ""}
+            </p>
+            <p className="mt-1 text-xs">Dicetak dari Admin Baciraro</p>
+          </div>
+          <div className="no-print flex justify-end">
+            <button
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gradient-to-r from-[#C44A3A] to-[#D97A2B] text-white text-sm font-semibold shadow-lg shadow-orange-500/20 hover:opacity-90 transition"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Cetak / PDF
+            </button>
+          </div>
           {productionGroups.length === 0 ? (
             <div className="bg-[#151515] rounded-xl border border-dashed border-white/20 p-10 text-center text-white/40">
               <p className="text-sm">Belum ada tahap produksi pada project ini.</p>
@@ -918,7 +1003,7 @@ export default function ProjectDetailClient({
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
                     <div className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
                       <p className="text-white/40">Tahap</p>
-                      <p className="mt-1 text-base font-bold text-white">{tasks.length}</p>
+                      <p className="mt-1 text-base font-bold text-white">{taskRows.length}</p>
                     </div>
                     <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2">
                       <p className="text-emerald-300/70">Selesai</p>
@@ -935,7 +1020,7 @@ export default function ProjectDetailClient({
                   <div className="rounded-xl border border-white/5 bg-[#0d0d0d] p-4">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-white/40">Aturan Dokumentasi Umum</h4>
                     <ul className="mt-3 space-y-2 text-sm text-white/60">
-                      {documentationRules.map((rule) => (
+                      {projectDocumentationRules.map((rule) => (
                         <li key={rule} className="flex gap-2.5">
                           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97A2B]" />
                           <span className="leading-relaxed">{rule}</span>
@@ -946,7 +1031,7 @@ export default function ProjectDetailClient({
                   <div className="rounded-xl border border-white/5 bg-[#0d0d0d] p-4">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-white/40">Penegasan</h4>
                     <ul className="mt-3 space-y-2 text-sm text-white/60">
-                      {documentationNotes.map((note) => (
+                      {projectDocumentationNotes.map((note) => (
                         <li key={note} className="flex gap-2.5">
                           <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E9A64E]" />
                           <span className="leading-relaxed">{note}</span>
@@ -1026,6 +1111,20 @@ export default function ProjectDetailClient({
                                   </div>
                                 )}
                               </div>
+                              {isAdmin && task.status !== "completed" && task.status !== "cancelled" && (!task.assigned_to || task.assigned_to === currentUserId) && (
+                                <div className="mt-4 flex justify-end">
+                                  <button
+                                    onClick={() => completeTask(task)}
+                                    disabled={taskUpdating === task.id}
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
+                                  >
+                                    {taskUpdating === task.id ? "Menyimpan..." : "✓ Tandai selesai"}
+                                  </button>
+                                </div>
+                              )}
+                              {isAdmin && task.status !== "completed" && task.status !== "cancelled" && task.assigned_to && task.assigned_to !== currentUserId && (
+                                <p className="mt-3 text-[11px] text-white/30">Hanya PIC yang bisa menandai tugas ini selesai.</p>
+                              )}
                             </div>
                           </div>
                         </article>
@@ -1059,7 +1158,11 @@ export default function ProjectDetailClient({
                 <div key={i} className="flex items-center gap-3 px-4 py-3 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition">
                   <svg className="w-5 h-5 text-white/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm text-white truncate">{a.name}</p>
+                    {a.url && (/^https?:\/\//i.test(a.url) || (a.url.startsWith("/") && !a.url.startsWith("//"))) ? (
+                      <a href={a.url} target="_blank" rel="noopener noreferrer" className="block text-sm text-[#E9A64E] hover:underline truncate" title="Buka atau cetak dokumen">{a.name}</a>
+                    ) : (
+                      <p className="text-sm text-white truncate">{a.name}</p>
+                    )}
                     <p className="text-xs text-white/40">{a.size ? `${(a.size / 1024).toFixed(1)} KB` : ""} {a.uploaded_at ? `· ${formatDate(a.uploaded_at)}` : ""}</p>
                   </div>
                   {isAdmin && (

@@ -19,6 +19,7 @@ type Payout = {
   created_at: string;
   kas_optional_amount: number;
   expense_deducted: number;
+  incomplete_tasks: number;
 };
 
 type PayoutMember = {
@@ -82,8 +83,10 @@ export default function PayoutsClient({
   const [filter, setFilter] = useState<"all" | "pending" | "processing" | "paid" | "cancelled">("all");
   const [showForm, setShowForm] = useState(Boolean(preselectProjectId));
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [form, setForm] = useState({ project_id: preselectProjectId ?? "", date: new Date().toISOString().slice(0, 10), total_amount: "" });
-  const [formMembers, setFormMembers] = useState<FormMember[]>([]);
+  const [form, setForm] = useState({ project_id: preselectProjectId ?? "", date: new Date().toISOString().slice(0, 10) });
+  const [formMembers, setFormMembers] = useState<FormMember[]>(() =>
+    preselectProjectId ? prefillMembers(preselectProjectId) : []
+  );
   const [newMemberId, setNewMemberId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -115,9 +118,8 @@ export default function PayoutsClient({
     [form.project_id, projects]
   );
 
-  function selectProject(projectId: string) {
-    setForm({ ...form, project_id: projectId });
-    const prefill = projectMembers
+  function prefillMembers(projectId: string): FormMember[] {
+    return projectMembers
       .filter((pm) => pm.project_id === projectId)
       .map((pm) => ({
         key: `pm-${pm.id}`,
@@ -126,7 +128,11 @@ export default function PayoutsClient({
         contribution_percent: pm.contribution_percent,
         tugas: pm.tugas ?? "",
       }));
-    setFormMembers(prefill);
+  }
+
+  function selectProject(projectId: string) {
+    setForm({ ...form, project_id: projectId });
+    setFormMembers(prefillMembers(projectId));
   }
 
   const availableNewMembers = allMembers.filter(
@@ -167,18 +173,24 @@ export default function PayoutsClient({
   const preview = useMemo(() => {
     if (!selectedProject) return null;
     const contribs = formMembers.map((fm) => ({ percent: fm.contribution_percent }));
-    const overrideTotal = form.total_amount !== "" ? Number(form.total_amount) : 0;
-    const total = overrideTotal > 0 ? overrideTotal : selectedProject.total_value;
     return calculateDistribution(
-      total,
+      selectedProject.total_value,
       contribs,
       0,
       selectedProject.unallocated_expense
     );
-  }, [selectedProject, formMembers, form.total_amount]);
+  }, [selectedProject, formMembers]);
 
+  const projectsWithPayout = new Set(
+    payouts
+      .filter((p) => p.project_id && p.status !== "cancelled")
+      .map((p) => String(p.project_id))
+  );
   const eligibleProjects = projects.filter(
-    (p) => !p.has_installments && (p.status === "completed" || p.status === "paid")
+    (p) =>
+      !p.has_installments &&
+      p.status === "paid" &&
+      !projectsWithPayout.has(String(p.id))
   );
 
   async function createPayout(e: React.FormEvent) {
@@ -186,6 +198,18 @@ export default function PayoutsClient({
     setError(null);
     if (!form.project_id || !form.date) {
       showError("Pilih project dan tanggal payout.");
+      return;
+    }
+    if (!selectedProject) {
+      showError("Project tidak ditemukan.");
+      return;
+    }
+    if (selectedProject.status !== "paid") {
+      showError("Payout hanya bisa dibuat setelah project lunas (status Dibayar).");
+      return;
+    }
+    if (Number(selectedProject.total_value) <= 0) {
+      showError("Nilai total project belum diisi. Isi nilai project terlebih dahulu.");
       return;
     }
     if (formMembers.length > 0 && Math.round(formTotalPercent) !== 100) {
@@ -200,7 +224,6 @@ export default function PayoutsClient({
       body: JSON.stringify({
         project_id: form.project_id,
         date: form.date,
-        total_amount: form.total_amount === "" ? 0 : Number(form.total_amount),
         members: formMembers.map((fm) => ({
           member_id: fm.member_id,
           name: fm.member_name,
@@ -218,13 +241,18 @@ export default function PayoutsClient({
     }
 
     setShowForm(false);
-    setForm({ project_id: "", date: new Date().toISOString().slice(0, 10), total_amount: "" });
+    setForm({ project_id: "", date: new Date().toISOString().slice(0, 10) });
     setFormMembers([]);
     showSuccess(data.message ?? `Payout untuk "${selectedProject!.name}" dibuat.`);
     router.refresh();
   }
 
   async function updateStatus(id: string, status: string) {
+    const target = rows.find((row) => row.id === id);
+    if (status === "paid" && target && target.incomplete_tasks > 0) {
+      showError(`Payout belum bisa dibayar. ${target.incomplete_tasks} tugas project belum selesai.`);
+      return;
+    }
     try {
       const res = await fetch("/api/admin/payouts/status", {
         method: "PATCH",
@@ -427,7 +455,7 @@ export default function PayoutsClient({
               <label className="block text-sm font-medium text-white/70 mb-1">Project *</label>
               <select value={form.project_id} onChange={(e) => selectProject(e.target.value)}
                 className={selectCls}>
-                <option value="">Pilih project (selesai / dibayar)...</option>
+                <option value="">Pilih project lunas (dibayar)...</option>
                 {eligibleProjects.map((p) => (
                   <option key={p.id} value={p.id}>{p.name} · {p.status}</option>
                 ))}
@@ -440,16 +468,11 @@ export default function PayoutsClient({
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-white/70 mb-1">
-              Nilai Total (Rp) <span className="text-white/40">· opsional</span>
-            </label>
-            <input type="number" min="0" value={form.total_amount}
-              onChange={(e) => setForm({ ...form, total_amount: e.target.value })}
-              placeholder="Kosongkan jika nominal belum diketahui"
-              className={inputCls} />
-            <p className="text-xs text-white/30 mt-1">
-              Jika diisi, payout langsung terhitung dan tidak perlu input nominal lagi. Kosongkan jika nominal masih menunggu.
+          <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+            <p className="text-sm font-medium text-white">Nominal payout otomatis dari project</p>
+            <p className="text-xs text-white/40 mt-1">
+              Tidak perlu memasukkan nominal. Payout mengikuti ringkasan bagi hasil project: nilai project
+              dikurangi pengeluaran project dan fee Kas Baciraro {KAS_PERCENT}%.
             </p>
           </div>
 
@@ -463,12 +486,14 @@ export default function PayoutsClient({
 
               {formMembers.length > 0 && (
                 <div className="space-y-2 mb-3">
-                  {formMembers.map((fm) => (
+                  {formMembers.map((fm, idx) => (
                     <div key={fm.key} className="flex flex-col gap-2 bg-white/5 rounded-lg px-3 py-2">
                       <div className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-white">{fm.member_name}</p>
-                          <p className="text-xs text-white/40">nominal menyusul (dihitung dari total riil)</p>
+                          <p className="text-xs text-white/40">
+                            Nominal otomatis {formatRupiah(preview?.memberShares[idx]?.amount ?? 0)}
+                          </p>
                         </div>
                         <div className="flex items-center gap-2">
                           <input type="number" min="0" max="100" step="0.01" value={fm.contribution_percent}
@@ -516,10 +541,10 @@ export default function PayoutsClient({
 
           {preview && (
             <div className="bg-white/5 rounded-xl p-4">
-              <p className="text-sm font-semibold text-white mb-2">Ringkasan (estimasi dari nilai project)</p>
+              <p className="text-sm font-semibold text-white mb-2">Ringkasan Bagi Hasil Project</p>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
                 <div>
-                  <p className="text-xs text-white/50">{form.total_amount !== "" && Number(form.total_amount) > 0 ? "Total Riil" : "Nilai Project"}</p>
+                  <p className="text-xs text-white/50">Nilai Project</p>
                   <p className="font-semibold text-white">{formatRupiah(preview.total)}</p>
                 </div>
                 <div>
@@ -531,15 +556,13 @@ export default function PayoutsClient({
                   <p className="font-semibold text-[#E9A64E]">{formatRupiah(preview.kasAmount)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-white/50">Net untuk Member</p>
+                  <p className="text-xs text-white/50">Dibagikan ke Anggota</p>
                   <p className="font-semibold text-emerald-400">{formatRupiah(preview.distributable)}</p>
                 </div>
               </div>
-              {form.total_amount === "" || Number(form.total_amount) === 0 ? (
-                <p className="text-xs text-white/30 mt-2">* Nominal belum diisi. Admin perlu mengisi total riil di halaman payout setelah dibuat.</p>
-              ) : (
-                <p className="text-xs text-white/30 mt-2">* Payout akan langsung terhitung. Fee Kas Baciraro tambahan (opsional) bisa diatur saat finalisasi ulang.</p>
-              )}
+              <p className="text-xs text-white/30 mt-2">
+                * Payout langsung difinalisasi dengan nominal ini, tanpa input ulang.
+              </p>
             </div>
           )}
 
@@ -619,6 +642,11 @@ export default function PayoutsClient({
                       <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${statusColor[p.status]}`}>
                         {statusLabel[p.status]}
                       </span>
+                      {p.incomplete_tasks > 0 && p.status !== "paid" && p.status !== "cancelled" && (
+                        <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-400">
+                          {p.incomplete_tasks} tugas belum selesai
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="ml-auto flex items-center gap-2 shrink-0 print:hidden">
@@ -630,7 +658,9 @@ export default function PayoutsClient({
                     )}
                     {isAdmin && p.status === "processing" && (
                       <button onClick={() => updateStatus(p.id, "paid")}
-                        className="px-3 py-1.5 rounded-lg border border-emerald-500/30 text-emerald-400 text-xs font-medium hover:bg-emerald-500/10 transition">
+                        disabled={p.incomplete_tasks > 0}
+                        title={p.incomplete_tasks > 0 ? `${p.incomplete_tasks} tugas project belum selesai.` : undefined}
+                        className="px-3 py-1.5 rounded-lg border border-emerald-500/30 text-emerald-400 text-xs font-medium hover:bg-emerald-500/10 transition disabled:cursor-not-allowed disabled:opacity-40">
                         Tandai Dibayar
                       </button>
                     )}

@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const admin = await requireAdmin();
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { project_id, date, members, total_amount } = await req.json();
+  const { project_id, date, members } = await req.json();
   if (!project_id || !date) {
     return NextResponse.json({ error: "Pilih project dan tanggal payout." }, { status: 400 });
   }
@@ -29,6 +29,33 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (!project) return NextResponse.json({ error: "Project tidak ditemukan." }, { status: 404 });
+  if (project.status !== "paid") {
+    return NextResponse.json(
+      { error: "Payout hanya bisa dibuat setelah project lunas (status Dibayar)." },
+      { status: 400 }
+    );
+  }
+
+  const nominal = Math.round((Number(project.total_value) || 0) * 100) / 100;
+  if (nominal <= 0) {
+    return NextResponse.json(
+      { error: "Nilai total project belum diisi. Isi nilai project terlebih dahulu." },
+      { status: 400 }
+    );
+  }
+
+  const { data: existingPayout } = await supabase
+    .from("payouts")
+    .select("id, status")
+    .eq("project_id", project.id)
+    .neq("status", "cancelled")
+    .limit(1);
+  if (existingPayout && existingPayout.length > 0) {
+    return NextResponse.json(
+      { error: "Project ini sudah memiliki payout. Batalkan payout lama jika ingin membuat ulang." },
+      { status: 400 }
+    );
+  }
 
   const { count: installmentCount } = await supabase
     .from("project_installments")
@@ -69,31 +96,23 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const nominal = Number(total_amount) || 0;
-  const isFinalized = nominal > 0;
+  const contribs = selected.map((m) => ({ percent: Number(m.contribution_percent) || 0 }));
+  const expenseState = await getProjectExpenseState(supabase, project.id);
+  const dist = calculateDistribution(nominal, contribs, 0, expenseState.unallocatedExpense);
 
   const insertData: Record<string, unknown> = {
     project_id: project.id,
     project_name: project.name,
     date,
-    total_amount: 0,
-    orders_fee: 0,
-    net_amount: 0,
+    total_amount: Number(dist.total.toFixed(2)),
+    orders_fee: Number(dist.kasAmount.toFixed(2)),
+    net_amount: Number(dist.distributable.toFixed(2)),
+    kas_optional_percent: 0,
+    kas_optional_amount: 0,
     status: "pending",
+    finalized_at: new Date().toISOString(),
     created_by: admin.id,
   };
-
-  let expenseAmount = 0;
-  if (isFinalized) {
-    const contribs = selected.map((m) => ({ percent: Number(m.contribution_percent) || 0 }));
-    const expenseState = await getProjectExpenseState(supabase, project.id);
-    const dist = calculateDistribution(nominal, contribs, 0, expenseState.unallocatedExpense);
-    expenseAmount = dist.expenseAmount;
-    insertData.total_amount = Number(dist.total.toFixed(2));
-    insertData.orders_fee = Number(dist.kasAmount.toFixed(2));
-    insertData.net_amount = Number(dist.distributable.toFixed(2));
-    insertData.finalized_at = new Date().toISOString();
-  }
 
   const { data: payout, error: err } = await supabase
     .from("payouts")
@@ -105,7 +124,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: err?.message ?? "Gagal membuat payout." }, { status: 400 });
   }
 
-  for (const m of selected) {
+  for (let i = 0; i < selected.length; i++) {
+    const m = selected[i];
     const memberId = m.member_id ?? null;
     const name = m.name ?? "";
     const percent = Number(m.contribution_percent) || 0;
@@ -116,12 +136,7 @@ export async function POST(req: NextRequest) {
       memberName = tm?.name ?? "Anggota";
     }
 
-    let memberAmount = 0;
-    if (isFinalized) {
-      const contribs = selected.map((s) => ({ percent: Number(s.contribution_percent) || 0 }));
-      const dist = calculateDistribution(nominal, contribs, 0, expenseAmount);
-      memberAmount = dist.totalPercent > 0 ? (dist.distributable * percent) / dist.totalPercent : 0;
-    }
+    const memberAmount = Number(dist.memberShares[i]?.amount ?? 0);
 
     const { error: merr } = await supabase.from("payout_members").insert({
       payout_id: payout.id,
@@ -142,7 +157,7 @@ export async function POST(req: NextRequest) {
   const ok = await auditMutation({
     supabase, admin, action: "create", entityType: "payout", entityId: payout.id,
     entityName: `${project.name} — ${date}`,
-    after: { ...insertData, member_count: selected.length, nominal: nominal || null, expense_deducted: expenseAmount },
+    after: { ...insertData, member_count: selected.length, nominal, expense_deducted: dist.expenseAmount },
   });
   if (!ok) return NextResponse.json({ error: "Payout dibuat, tetapi audit gagal. Periksa log server." }, { status: 500 });
 

@@ -19,7 +19,7 @@ export default async function ProjectDetailPage({
 
   const { data: project } = await supabase
     .from("projects")
-    .select("id, name, client_name, description, total_value, status, created_at, completed_at")
+    .select("id, name, client_name, description, total_value, status, created_at, completed_at, attachments")
     .eq("id", id)
     .single();
 
@@ -144,6 +144,7 @@ export default async function ProjectDetailPage({
           priority: t.priority,
           assigned_to: t.assigned_to == null ? null : Number(t.assigned_to),
         }))}
+        currentUserId={admin?.id ?? 0}
         isAdmin={admin?.is_admin ?? false}
         statusLabel={statusLabel}
         statusColor={statusColor}
