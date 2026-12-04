@@ -1,35 +1,16 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { formatRupiah } from "@/lib/admin/format";
 import { cn } from "@/lib/utils";
+import { useTodayIso } from "@/lib/admin/due";
+import type { OpenBill } from "@/lib/admin/project-board";
 import DashboardCharts from "@/components/admin/DashboardCharts";
-import Onboarding from "@/components/admin/Onboarding";
 import MyTasksCard, { type MyTaskGroup } from "@/components/admin/MyTasksCard";
 import Card from "@/components/ui/Card";
-import Badge, { type BadgeTone } from "@/components/ui/Badge";
-import Icon, { type IconName } from "@/components/ui/Icon";
+import ProjectChip from "@/components/ui/ProjectChip";
 import { buttonClass } from "@/components/ui/Button";
-
-type Project = {
-  id: string | number;
-  name: string;
-  client_name: string | null;
-  total_value: number;
-  status: string;
-  created_at: string;
-  completed_at: string | null;
-};
-
-type MemberStat = {
-  id: number;
-  name: string;
-  role: string;
-  photo_url: string | null;
-  projectCount: number;
-  totalIncome: number;
-};
 
 type MonthlyRow = { month: string; income: number; expense: number };
 type StatusRow = { name: string; value: number; color: string };
@@ -38,58 +19,25 @@ type ClientRow = { name: string; value: number };
 type MemberPayoutRow = { name: string; amount: number };
 type TaskAssigneeRow = { name: string; pending: number; active: number; total: number };
 type AttentionItem = { id: number; title: string; due_date?: string; project_name?: string };
+type PhaseCol = { phase: string; label: string; hint: string; total: number; projects: { id: number; name: string; color: string }[] };
 
 type Props = {
   firstName: string;
-  allProjects: Project[];
+  kasRiil: number;
+  monthIncome: number;
+  monthExpense: number;
   monthly: MonthlyRow[];
   statusData: StatusRow[];
-  totalRevenue: number;
-  kasRiil: number;
-  activeCount: number;
-  completedCount: number;
-  paidCount: number;
-  memberStats: MemberStat[];
-  journalCount: number;
-  totalJournalDebit: number;
-  totalJournalCredit: number;
-  accountCount: number;
   expenseByKategori: KategoriRow[];
   expenseColors: string[];
   incomeByClient: ClientRow[];
   payoutByMember: MemberPayoutRow[];
   taskByAssignee: TaskAssigneeRow[];
-  overdueTasks: AttentionItem[];
   pendingPayouts: AttentionItem[];
+  openBills: OpenBill[];
+  phaseColumns: PhaseCol[];
   myTaskGroups: MyTaskGroup[];
 };
-
-const statusLabel: Record<string, string> = { active: "Aktif", completed: "Selesai", paid: "Dibayar" };
-const statusTone: Record<string, BadgeTone> = { active: "blue", completed: "orange", paid: "green" };
-
-function relativeTime(dateStr: string): string {
-  const now = new Date();
-  const date = new Date(dateStr);
-  const diffMs = now.getTime() - date.getTime();
-  const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return "Baru saja";
-  if (diffMin < 60) return `${diffMin} menit lalu`;
-  const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr} jam lalu`;
-  const diffDay = Math.floor(diffHr / 24);
-  if (diffDay < 7) return `${diffDay} hari lalu`;
-  const diffWeek = Math.floor(diffDay / 7);
-  if (diffWeek < 4) return `${diffWeek} minggu lalu`;
-  const diffMonth = Math.floor(diffDay / 30);
-  if (diffMonth < 12) return `${diffMonth} bulan lalu`;
-  return `${Math.floor(diffMonth / 12)} tahun lalu`;
-}
-
-const rankBadge = [
-  "bg-yellow-500/20 text-warn border border-yellow-500/30",
-  "bg-gray-300/10 text-gray-300 border border-gray-400/20",
-  "bg-orange-600/15 text-brand-ink border border-orange-500/20",
-];
 
 const RANGES = [
   { key: "1m", label: "1 bln", months: 1 },
@@ -98,66 +46,41 @@ const RANGES = [
 ] as const;
 type RangeKey = (typeof RANGES)[number]["key"] | "custom";
 
-const quickActions: { href: string; label: string; icon: IconName; color: string }[] = [
-  { href: "/admin/projects/new", label: "Project", icon: "folder", color: "text-brand-ink" },
-  { href: "/admin/transactions", label: "Pemasukan", icon: "plus", color: "text-ok" },
-  { href: "/admin/transactions", label: "Pengeluaran", icon: "minus", color: "text-bad" },
-  { href: "/admin/schedule", label: "Tugas", icon: "cal", color: "text-info" },
-  { href: "/admin/meetings", label: "Rapat", icon: "chat", color: "text-violet" },
-  { href: "/admin/payouts", label: "Payout", icon: "coin", color: "text-warn" },
-];
-
-function Stat({
-  label,
-  value,
-  sub,
-  valueClass,
-  icon,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  valueClass?: string;
-  icon: IconName;
-}) {
-  return (
-    <Card className="flex flex-col gap-2.5 px-5 py-[18px]">
-      <div className="flex items-center justify-between">
-        <span className="text-[13px] font-medium text-ink-2">{label}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-2 text-ink-2">
-          <Icon name={icon} className="h-4 w-4" strokeWidth={2} />
-        </span>
-      </div>
-      <span className={cn("text-[26px] font-bold leading-tight tracking-tight text-ink", valueClass)}>{value}</span>
-      <span className="text-[13px] text-ink-3">{sub}</span>
-    </Card>
+const noop = () => () => {};
+/** Tanggal hari ini dalam kata ("Sabtu, 5 Desember"); kosong saat render server. */
+function useTodayLabel(): string {
+  return useSyncExternalStore(
+    noop,
+    () => new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long" }).format(new Date()),
+    () => ""
   );
+}
+
+function joinParts(parts: string[]): string {
+  if (parts.length <= 1) return parts[0] ?? "";
+  return parts.slice(0, -1).join(", ") + " dan " + parts[parts.length - 1];
 }
 
 export default function DashboardClient({
   firstName,
-  allProjects,
+  kasRiil,
+  monthIncome,
+  monthExpense,
   monthly,
   statusData,
-  totalRevenue,
-  kasRiil,
-  activeCount,
-  completedCount,
-  paidCount,
-  memberStats,
-  journalCount,
-  totalJournalDebit,
-  totalJournalCredit,
-  accountCount,
   expenseByKategori,
   expenseColors,
   incomeByClient,
   payoutByMember,
   taskByAssignee,
-  overdueTasks,
   pendingPayouts,
+  openBills,
+  phaseColumns,
   myTaskGroups,
 }: Props) {
+  const today = useTodayIso();
+  const todayLabel = useTodayLabel();
+
   const [range, setRange] = useState<RangeKey>("6m");
   const [dateFrom, setDateFrom] = useState(() => {
     const d = new Date();
@@ -192,22 +115,125 @@ export default function DashboardClient({
     return months;
   }, [dateFrom, dateTo, monthly]);
 
-  const recentProjects = allProjects.slice(0, 5);
-  const topIncome = memberStats.length > 0 ? memberStats[0].totalIncome : 1;
-  const attentionCount = overdueTasks.length + pendingPayouts.length;
+  // Ringkasan satu kalimat di pembuka
+  const late = today
+    ? myTaskGroups.reduce(
+        (n, g) => n + g.tasks.filter((t) => t.status !== "completed" && t.dueDate && t.dueDate.slice(0, 10) < today).length,
+        0
+      )
+    : 0;
+  const parts = [
+    late > 0 ? `${late} tugas Anda lewat tenggat` : "",
+    pendingPayouts.length > 0 ? `${pendingPayouts.length} payout menunggu finalisasi` : "",
+    openBills.length > 0 ? `${openBills.length} project masih punya sisa tagihan` : "",
+  ].filter(Boolean);
+  const ringkasan = parts.length === 0 ? "Tidak ada yang mendesak hari ini." : "Hari ini: " + joinParts(parts) + ".";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      <Onboarding />
-
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink md:text-[28px]">Halo, {firstName}</h1>
-          <p className="mt-1 text-sm text-ink-2">Ringkasan project, kas, dan tugas Baciraro.</p>
+    <div className="flex flex-col gap-6">
+      {/* Pembuka */}
+      <section className="bg-terrazzo rounded-[20px] border border-line-2 p-3 md:p-7">
+        <div className="flex max-w-[660px] flex-col gap-3.5 rounded-2xl bg-surface p-6 md:p-8">
+          <p className="min-h-[1.5rem] text-[15px] text-ink-2">{todayLabel}</p>
+          <h1 className="font-wide text-4xl font-extrabold leading-none tracking-tight md:text-[46px]">Halo, {firstName}.</h1>
+          <p className="text-lg leading-relaxed text-ink-2">{ringkasan}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <a href="#tugas" className={buttonClass("primary")}>Lihat tugas saya</a>
+            <Link href="/admin/projects" className={buttonClass("secondary")}>Buka papan project</Link>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div role="group" aria-label="Rentang data grafik" className="flex rounded-[10px] border border-line bg-surface p-[3px]">
+      </section>
+
+      {/* Tugas saya + Menunggu Anda + Kas */}
+      <div className="flex flex-wrap items-start gap-6">
+        <div id="tugas" className="min-w-0 flex-[2_1_560px]">
+          <MyTasksCard groups={myTaskGroups} />
+        </div>
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+          <Card>
+            <h2 className="mb-2 text-[22px] font-bold text-ink">Menunggu Anda</h2>
+            {pendingPayouts.length === 0 && openBills.length === 0 ? (
+              <p className="py-3 text-[15px] text-ink-2">Tidak ada yang menunggu Anda.</p>
+            ) : (
+              <ul>
+                {pendingPayouts.map((p) => (
+                  <li key={`payout-${p.id}`} className="flex items-center gap-3 border-t border-line-soft py-3">
+                    <span className="min-w-0 flex-1 text-[15px] text-ink">Payout {p.project_name} belum difinalisasi</span>
+                    <Link href="/admin/payouts" className={buttonClass("secondary", "sm")}>Finalisasi</Link>
+                  </li>
+                ))}
+                {openBills.map((b) => (
+                  <li key={`bill-${b.projectId}`} className="flex items-center gap-3 border-t border-line-soft py-3">
+                    <ProjectChip color={b.color} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold text-ink">{b.name}</span>
+                      <span className="block text-[13px] text-ink-2">Sisa {formatRupiah(b.sisaTagihan)}</span>
+                    </span>
+                    <Link href={`/admin/projects/${b.projectId}`} className={buttonClass("secondary", "sm")}>Buka project</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-[22px] font-bold text-ink">Kas</h2>
+              <Link href="/admin/keuangan" className="text-[13px] font-semibold text-brand-ink hover:underline">Keuangan</Link>
+            </div>
+            <p className={cn("font-semiwide text-[32px] font-bold tracking-tight text-ink", kasRiil < 0 && "text-bad")}>{formatRupiah(kasRiil)}</p>
+            <dl className="mt-4 flex flex-col gap-1.5 text-[15px]">
+              <div className="flex justify-between gap-3">
+                <dt className="text-ink-2">Masuk bulan ini</dt>
+                <dd className="font-semibold text-ok">{formatRupiah(monthIncome)}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-ink-2">Keluar bulan ini</dt>
+                <dd className="font-semibold text-ink">{formatRupiah(monthExpense)}</dd>
+              </div>
+            </dl>
+          </Card>
+        </div>
+      </div>
+
+      {/* Project berjalan */}
+      <Card>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-[22px] font-bold text-ink">Project berjalan</h2>
+          <Link href="/admin/projects" className="text-[13px] font-semibold text-brand-ink hover:underline">Buka papan project</Link>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {phaseColumns.map((c) => (
+            <div key={c.phase} className="flex-[1_1_170px] rounded-xl bg-surface-2 p-3.5">
+              <div className="mb-2 flex items-baseline justify-between gap-2">
+                <span className="text-[15px] font-bold text-ink">{c.label}</span>
+                <span className="font-semiwide text-xl font-bold text-ink">{c.total}</span>
+              </div>
+              {c.projects.length === 0 ? (
+                <p className="text-[13px] text-ink-2">Tidak ada</p>
+              ) : (
+                <ul className="flex flex-col gap-1.5">
+                  {c.projects.map((p) => (
+                    <li key={p.id}>
+                      <Link href={`/admin/projects/${p.id}`} className="flex items-center gap-2 text-[13px] text-ink no-underline hover:underline">
+                        <ProjectChip color={p.color} size={10} />
+                        <span className="truncate">{p.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                  {c.total > 4 && <li className="text-[13px] text-ink-2">+{c.total - 4} lainnya</li>}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Grafik */}
+      <Card>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-[22px] font-bold text-ink">Grafik</h2>
+          <div role="group" aria-label="Rentang data grafik" className="flex rounded-[10px] border border-line-2 bg-surface p-[3px]">
             {RANGES.map((r) => (
               <button
                 key={r.key}
@@ -215,8 +241,8 @@ export default function DashboardClient({
                 aria-pressed={range === r.key}
                 onClick={() => pickRange(r.key, r.months)}
                 className={cn(
-                  "h-8 rounded-[7px] px-3 text-[13px] transition",
-                  range === r.key ? "bg-surface-sunk font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"
+                  "h-9 rounded-[7px] px-3 text-sm transition",
+                  range === r.key ? "bg-ink font-semibold text-canvas" : "font-medium text-ink-2 hover:text-ink"
                 )}
               >
                 {r.label}
@@ -227,282 +253,46 @@ export default function DashboardClient({
               aria-pressed={range === "custom"}
               onClick={() => setRange("custom")}
               className={cn(
-                "h-8 rounded-[7px] px-3 text-[13px] transition",
-                range === "custom" ? "bg-surface-sunk font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"
+                "h-9 rounded-[7px] px-3 text-sm transition",
+                range === "custom" ? "bg-ink font-semibold text-canvas" : "font-medium text-ink-2 hover:text-ink"
               )}
             >
               Kustom
             </button>
           </div>
-          <Link href="/admin/transactions" className={buttonClass("secondary")}>
-            Catat transaksi
-          </Link>
-          <Link href="/admin/projects/new" className={buttonClass("primary")}>
-            <Icon name="plus" className="h-4 w-4" strokeWidth={2.4} />
-            Project baru
-          </Link>
         </div>
-      </div>
-
-      {range === "custom" && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-          <label className="flex items-center gap-2 text-[13px] text-ink-2">
-            Dari
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className="rounded-lg border border-line-2 bg-field px-3 py-2 text-sm text-ink outline-none focus:border-brand"
-            />
-          </label>
-          <label className="flex items-center gap-2 text-[13px] text-ink-2">
-            Sampai
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className="rounded-lg border border-line-2 bg-field px-3 py-2 text-sm text-ink outline-none focus:border-brand"
-            />
-          </label>
-          <span className="text-xs text-ink-3">Grafik menampilkan data maksimal 6 bulan terakhir.</span>
-        </div>
-      )}
-
-      {/* Tugas saya: shortcut centang tugas selesai */}
-      <MyTasksCard groups={myTaskGroups} />
-
-      {/* Statistik */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Total pendapatan" value={formatRupiah(totalRevenue)} sub={`${allProjects.length} total project`} icon="trend" />
-        <Stat
-          label="Kas riil"
-          value={formatRupiah(kasRiil)}
-          sub="pemasukan − pengeluaran"
-          valueClass={kasRiil >= 0 ? "text-ok" : "text-bad"}
-          icon="wallet"
+        {range === "custom" && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3">
+            <label className="flex items-center gap-2 text-[13px] text-ink-2">
+              Dari
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                className="rounded-lg border border-line-2 bg-field px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+              />
+            </label>
+            <label className="flex items-center gap-2 text-[13px] text-ink-2">
+              Sampai
+              <input
+                type="date"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                className="rounded-lg border border-line-2 bg-field px-3 py-2 text-sm text-ink outline-none focus:border-brand"
+              />
+            </label>
+          </div>
+        )}
+        <DashboardCharts
+          monthly={filteredMonthly}
+          statusData={statusData}
+          expenseByKategori={expenseByKategori}
+          expenseColors={expenseColors}
+          incomeByClient={incomeByClient}
+          payoutByMember={payoutByMember}
+          taskByAssignee={taskByAssignee}
         />
-        <Stat label="Project aktif" value={String(activeCount)} sub="sedang berjalan" icon="folder" />
-        <Stat
-          label="Selesai / dibayar"
-          value={String(completedCount)}
-          sub={`${paidCount} sudah dibayar`}
-          valueClass="text-ok"
-          icon="check"
-        />
-      </div>
-
-      {/* Perlu perhatian + aksi cepat */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="mb-3 flex items-center gap-2.5">
-            <h2 className="text-base font-bold text-ink">Perlu perhatian</h2>
-            {attentionCount > 0 && <Badge tone="red">{attentionCount}</Badge>}
-          </div>
-          {attentionCount === 0 ? (
-            <p className="py-6 text-center text-sm text-ink-3">Tidak ada yang perlu diperhatikan saat ini.</p>
-          ) : (
-            <ul>
-              {overdueTasks.map((t) => (
-                <li key={`task-${t.id}`} className="flex items-center gap-3 border-t border-line-soft py-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bad-soft text-bad">
-                    <Icon name="alert" className="h-4 w-4" strokeWidth={2} />
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm text-ink">Tugas “{t.title}” terlambat</span>
-                  <Link href="/admin/schedule" className={buttonClass("secondary", "sm")}>
-                    Buka
-                  </Link>
-                </li>
-              ))}
-              {pendingPayouts.map((p) => (
-                <li key={`payout-${p.id}`} className="flex items-center gap-3 border-t border-line-soft py-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warn-soft text-warn">
-                    <Icon name="coin" className="h-4 w-4" strokeWidth={2} />
-                  </span>
-                  <span className="min-w-0 flex-1 text-sm text-ink">Payout “{p.project_name}” belum difinalisasi</span>
-                  <Link href="/admin/payouts" className={buttonClass("secondary", "sm")}>
-                    Finalisasi
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card>
-          <h2 className="mb-3 text-base font-bold text-ink">Aksi cepat</h2>
-          <div className="grid grid-cols-2 gap-2">
-            {quickActions.map((a) => (
-              <Link
-                key={a.label}
-                href={a.href}
-                className="flex h-11 items-center gap-2.5 rounded-[10px] border border-line bg-surface-2 px-3 text-sm font-medium text-ink transition hover:border-line-2 hover:bg-surface-sunk"
-              >
-                <span className={cn("flex", a.color)}>
-                  <Icon name={a.icon} className="h-4 w-4" strokeWidth={2} />
-                </span>
-                {a.label}
-              </Link>
-            ))}
-          </div>
-          <p className="mt-4 text-[13px] text-ink-3">
-            Tip: cari apa saja lewat kolom pencarian di bagian atas halaman.
-          </p>
-        </Card>
-      </div>
-
-      {/* Grafik */}
-      <DashboardCharts
-        monthly={filteredMonthly}
-        statusData={statusData}
-        expenseByKategori={expenseByKategori}
-        expenseColors={expenseColors}
-        incomeByClient={incomeByClient}
-        payoutByMember={payoutByMember}
-        taskByAssignee={taskByAssignee}
-      />
-
-      {/* Ringkasan pembukuan */}
-      <Card>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-ink">Ringkasan pembukuan</h2>
-          <Link href="/admin/bookkeeping" className="text-[13px] font-semibold text-brand-ink hover:underline">
-            Buku Besar
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-xl border border-line bg-surface-2 p-4">
-            <p className="text-[13px] font-medium text-ink-2">Aset (kas)</p>
-            <p className="mt-1.5 text-lg font-bold text-ink">{formatRupiah(kasRiil)}</p>
-            <p className="mt-1 text-xs text-ink-3">pemasukan − pengeluaran</p>
-          </div>
-          <div className="rounded-xl border border-line bg-surface-2 p-4">
-            <p className="text-[13px] font-medium text-ink-2">Total debit</p>
-            <p className="mt-1.5 text-lg font-bold text-info">{formatRupiah(totalJournalDebit)}</p>
-            <p className="mt-1 text-xs text-ink-3">dari semua jurnal</p>
-          </div>
-          <div className="rounded-xl border border-line bg-surface-2 p-4">
-            <p className="text-[13px] font-medium text-ink-2">Total kredit</p>
-            <p className="mt-1.5 text-lg font-bold text-violet">{formatRupiah(totalJournalCredit)}</p>
-            <p className="mt-1 text-xs text-ink-3">dari semua jurnal</p>
-          </div>
-          <div className="rounded-xl border border-line bg-surface-2 p-4">
-            <p className="text-[13px] font-medium text-ink-2">Jurnal &amp; akun</p>
-            <p className="mt-1.5 text-lg font-bold text-ink">{journalCount} entri</p>
-            <p className="mt-1 text-xs text-ink-3">
-              <Link href="/admin/journal" className="font-semibold text-brand-ink hover:underline">
-                Jurnal umum
-              </Link>
-              {" · "}
-              <Link href="/admin/accounts" className="font-semibold text-brand-ink hover:underline">
-                {accountCount} akun
-              </Link>
-            </p>
-          </div>
-        </div>
       </Card>
-
-      {/* Bagian bawah */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-ink">Project terbaru</h2>
-            <Link href="/admin/projects" className="text-[13px] font-semibold text-brand-ink hover:underline">
-              Lihat semua
-            </Link>
-          </div>
-          {recentProjects.length === 0 ? (
-            <div className="py-10 text-center text-ink-3">
-              <p className="text-sm">Belum ada project.</p>
-              <Link href="/admin/projects/new" className="mt-2 inline-block text-sm font-semibold text-brand-ink hover:underline">
-                + Tambah project pertama
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-1">
-              {recentProjects.map((project) => (
-                <Link
-                  key={project.id}
-                  href={`/admin/projects/${project.id}`}
-                  className="group flex items-center justify-between rounded-lg border border-transparent p-3 transition hover:border-line hover:bg-surface-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-ink group-hover:text-brand-ink">{project.name}</p>
-                    <p className="mt-1 text-xs text-ink-3">
-                      {project.client_name || "Tanpa klien"} · {relativeTime(project.created_at)}
-                    </p>
-                  </div>
-                  <div className="ml-4 shrink-0 text-right">
-                    <p className="text-sm font-semibold text-ink">{formatRupiah(project.total_value)}</p>
-                    <Badge tone={statusTone[project.status] ?? "gray"} className="mt-1">
-                      {statusLabel[project.status] ?? project.status}
-                    </Badge>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
-        </Card>
-
-        <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-ink">Pendapatan anggota</h2>
-            <Link href="/admin/workload" className="text-[13px] font-semibold text-brand-ink hover:underline">
-              Workload
-            </Link>
-          </div>
-          {memberStats.length === 0 ? (
-            <div className="py-10 text-center text-sm text-ink-3">Belum ada data anggota.</div>
-          ) : (
-            <div className="space-y-3">
-              {memberStats
-                .filter((m) => m.projectCount > 0)
-                .slice(0, 6)
-                .map((m, i) => {
-                  const barWidth = topIncome > 0 ? Math.min(100, (m.totalIncome / topIncome) * 100) : 0;
-                  return (
-                    <div key={m.id} className="flex items-center gap-3">
-                      {i < 3 ? (
-                        <span
-                          className={cn(
-                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                            rankBadge[i]
-                          )}
-                        >
-                          {i + 1}
-                        </span>
-                      ) : (
-                        <span className="w-6 shrink-0 text-center text-xs font-bold text-ink-3">{i + 1}</span>
-                      )}
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-2 bg-surface-2 text-xs font-semibold text-brand-ink">
-                        {m.photo_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={m.photo_url} alt={m.name} className="h-full w-full rounded-full object-cover" />
-                        ) : (
-                          m.name.slice(0, 2).toUpperCase()
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between">
-                          <p className="truncate text-sm font-medium text-ink">{m.name}</p>
-                          <p className="ml-2 shrink-0 text-sm font-semibold text-ink">{formatRupiah(m.totalIncome)}</p>
-                        </div>
-                        <div className="mt-1 flex items-center gap-2">
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-soft">
-                            <div
-                              className={cn("h-full rounded-full transition-all duration-500", i === 0 ? "bg-brand" : "bg-zinc-600")}
-                              style={{ width: `${barWidth}%` }}
-                            />
-                          </div>
-                          <span className="shrink-0 text-xs text-ink-3">{m.projectCount} project</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
-        </Card>
-      </div>
     </div>
   );
 }
