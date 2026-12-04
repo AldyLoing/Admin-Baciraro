@@ -9,38 +9,15 @@ import Badge from "@/components/ui/Badge";
 import Icon from "@/components/ui/Icon";
 import { confirmDialog, toast } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
+import { addDaysIso, dueInfo, useTodayIso, type DueTone } from "@/lib/admin/due";
 
 export type MyTaskStatus = "pending" | "active" | "completed";
 export type MyTask = { id: number; title: string; status: MyTaskStatus; dueDate: string | null };
 export type MyTaskGroup = { projectId: number; projectName: string; tasks: MyTask[] };
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const MAX_ROWS = 8;
 
-function isoLocal(d: Date) {
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-
-function formatDate(iso: string) {
-  const [, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[(m ?? 1) - 1] ?? ""}`;
-}
-
-type Tone = "late" | "today" | "soon" | "normal";
-
-function dueInfo(due: string | null, today: string | null, tomorrow: string | null): { text: string; tone: Tone } | null {
-  if (!due) return null;
-  const d = due.slice(0, 10);
-  if (today && d < today) {
-    const days = Math.round((Date.parse(today) - Date.parse(d)) / 86400000);
-    return { text: `Lewat ${days} hari`, tone: "late" };
-  }
-  if (today && d === today) return { text: "Hari ini", tone: "today" };
-  if (tomorrow && d === tomorrow) return { text: "Besok", tone: "soon" };
-  return { text: formatDate(d), tone: "normal" };
-}
+type Tone = DueTone;
 
 const dueClass: Record<Tone, string> = {
   late: "text-bad",
@@ -67,16 +44,9 @@ export default function MyTasksCard({ groups }: { groups: MyTaskGroup[] }) {
   const [busy, setBusy] = useState<Set<number>>(new Set());
   const [last, setLast] = useState<{ id: number; title: string; projectId: number } | null>(null);
 
-  // Tanggal "hari ini" dihitung setelah mount agar tidak beda antara server (UTC) dan browser.
-  const [today, setToday] = useState<string | null>(null);
-  const [tomorrow, setTomorrow] = useState<string | null>(null);
-  useEffect(() => {
-    const now = new Date();
-    // Sengaja di effect: tanggal browser baru diketahui setelah mount (hindari hydration mismatch).
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setToday(isoLocal(now));
-    setTomorrow(isoLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)));
-  }, []);
+  // Tanggal "hari ini" dari klien (null saat render server, hindari hydration mismatch).
+  const today = useTodayIso();
+  const tomorrow = today ? addDaysIso(today, 1) : null;
 
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (refreshTimer.current) clearTimeout(refreshTimer.current); }, []);
