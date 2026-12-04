@@ -6,10 +6,7 @@ import { cn } from "@/lib/utils";
 import Icon from "@/components/ui/Icon";
 import { SPACES, getActiveSpace, getActiveSub } from "@/lib/admin/nav";
 
-// Props lama diterima sementara agar layout lama tetap kompilasi; dihapus di T-10.
-type LegacyProps = { name?: string; role?: string; isAdmin?: boolean; avatarUrl?: string | null };
-
-export default function Sidebar(_props: LegacyProps) {
+export default function Sidebar() {
   const pathname = usePathname();
   const active = getActiveSpace(pathname);
   const activeSub = active ? getActiveSub(active, pathname) : null;
