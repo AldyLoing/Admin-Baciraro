@@ -79,30 +79,30 @@ export default function Onboarding() {
           <div className="flex items-center gap-3">
             <span className="text-2xl">{"\u{1F389}"}</span>
             <div>
-              <p className="text-sm font-semibold text-emerald-400">Onboarding selesai!</p>
-              <p className="text-xs text-white/50">Kamu sudah memahami semua fitur Baciraro OS.</p>
+              <p className="text-sm font-semibold text-ok">Onboarding selesai!</p>
+              <p className="text-xs text-ink-2">Kamu sudah memahami semua fitur Baciraro OS.</p>
             </div>
           </div>
-          <button onClick={dismiss} className="text-white/55 hover:text-white text-xs">Tutup</button>
+          <button onClick={dismiss} className="text-ink-2 hover:text-ink text-xs">Tutup</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-surface border border-white/10 rounded-xl p-5 mb-6">
+    <div className="bg-surface border border-line rounded-xl p-5 mb-6">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h3 className="text-sm font-semibold text-white">Mulai dari sini</h3>
-          <p className="text-xs text-white/55 mt-0.5">{completedCount}/{items.length} selesai</p>
+          <h3 className="text-sm font-semibold text-ink">Mulai dari sini</h3>
+          <p className="text-xs text-ink-2 mt-0.5">{completedCount}/{items.length} selesai</p>
         </div>
-        <button onClick={dismiss} className="text-white/55 hover:text-white text-xs">
+        <button onClick={dismiss} className="text-ink-2 hover:text-ink text-xs">
           Sembunyikan
         </button>
       </div>
 
       {/* Progress bar */}
-      <div className="h-1.5 bg-white/5 rounded-full mb-4 overflow-hidden">
+      <div className="h-1.5 bg-surface-2 rounded-full mb-4 overflow-hidden">
         <div
           className="h-full bg-brand rounded-full transition-all duration-300"
           style={{ width: `${(completedCount / items.length) * 100}%` }}
@@ -116,15 +116,15 @@ export default function Onboarding() {
             onClick={() => toggle(item.id)}
             className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-left text-xs transition ${
               item.done
-                ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-400"
-                : "bg-white/5 border-white/10 text-white/60 hover:border-white/20 hover:text-white"
+                ? "bg-emerald-500/5 border-emerald-500/20 text-ok"
+                : "bg-surface-2 border-line text-ink-2 hover:border-line-2 hover:text-ink"
             }`}
           >
             <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-              item.done ? "bg-emerald-500 border-emerald-500" : "border-white/20"
+              item.done ? "bg-emerald-500 border-emerald-500" : "border-line-2"
             }`}>
               {item.done && (
-                <svg className="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-2.5 h-2.5 text-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                 </svg>
               )}

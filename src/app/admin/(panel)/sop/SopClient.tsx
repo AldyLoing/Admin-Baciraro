@@ -37,7 +37,7 @@ export default function SopClient() {
             className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
               selectedId === item.id
                 ? "border-brand/40 bg-brand/10 text-brand-ink"
-                : "border-white/10 text-white/60 hover:bg-white/5 hover:text-white"
+                : "border-line text-ink-2 hover:bg-surface-2 hover:text-ink"
             }`}
           >
             {item.label}
@@ -127,16 +127,16 @@ function SopDocumentView({ document }: { document: SopDocument }) {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
             Standar Operasional
           </p>
-          <h1 className="mt-2 text-2xl md:text-3xl font-bold text-white">{sopMeta.title}</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/50">{sopMeta.subtitle}</p>
+          <h1 className="mt-2 text-2xl md:text-3xl font-bold text-ink">{sopMeta.title}</h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{sopMeta.subtitle}</p>
           <div className="mt-4 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/60">
+            <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-ink-2">
               Versi {sopMeta.version}
             </span>
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/60">
+            <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-ink-2">
               Berlaku {sopMeta.effectiveDate}
             </span>
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-white/60">
+            <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-ink-2">
               Pemilik: {sopMeta.owner}
             </span>
           </div>
@@ -144,7 +144,7 @@ function SopDocumentView({ document }: { document: SopDocument }) {
         <div className="no-print flex shrink-0 gap-2">
           <button
             onClick={resetChecks}
-            className="rounded-lg border border-white/10 px-4 py-2.5 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
+            className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink-2 transition hover:bg-surface-2 hover:text-ink"
           >
             Reset Centang
           </button>
@@ -165,8 +165,8 @@ function SopDocumentView({ document }: { document: SopDocument }) {
         </div>
       </div>
 
-      <section className="rounded-xl border border-white/10 bg-surface p-5 md:p-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-white/55">
+      <section className="rounded-xl border border-line bg-surface p-5 md:p-6">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
           Alur Produksi
         </h2>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -175,27 +175,27 @@ function SopDocumentView({ document }: { document: SopDocument }) {
               <span className="rounded-lg border border-brand/30 bg-brand/10 px-3 py-1.5 text-xs font-medium text-brand-ink">
                 {stage.code} · {stage.name}
               </span>
-              {index < sopStages.length - 1 && <span className="text-white/55">→</span>}
+              {index < sopStages.length - 1 && <span className="text-ink-2">→</span>}
             </div>
           ))}
         </div>
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-white/55">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
           {document.rulesTitle}
         </h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {weightRules.map((rule) => (
             <div
               key={rule.label}
-              className="sop-card rounded-xl border border-white/10 bg-surface p-4"
+              className="sop-card rounded-xl border border-line bg-surface p-4"
             >
-              <p className="text-xs font-medium uppercase tracking-wide text-white/55">
+              <p className="text-xs font-medium uppercase tracking-wide text-ink-2">
                 {rule.label}
               </p>
               <p className="mt-2 text-lg font-bold text-brand-ink">{rule.value}</p>
-              <p className="mt-2 text-xs leading-relaxed text-white/50">{rule.note}</p>
+              <p className="mt-2 text-xs leading-relaxed text-ink-2">{rule.note}</p>
             </div>
           ))}
         </div>
@@ -203,10 +203,10 @@ function SopDocumentView({ document }: { document: SopDocument }) {
 
       <section>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-white/55">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-2">
             {sopStages.length} Tahap Produksi
           </h2>
-          <p className="text-xs text-white/55">
+          <p className="text-xs text-ink-2">
             {document.stageNote}
           </p>
         </div>
@@ -214,22 +214,22 @@ function SopDocumentView({ document }: { document: SopDocument }) {
           {sopStages.map((stage) => (
             <article
               key={stage.code}
-              className="sop-card rounded-xl border border-white/10 bg-surface p-5 md:p-6"
+              className="sop-card rounded-xl border border-line bg-surface p-5 md:p-6"
             >
               <div className="flex gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#C44A3A] to-brand font-bold text-white">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand font-bold text-on-brand">
                   {stage.code}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-lg font-semibold text-white">{stage.name}</h3>
-                    <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-white/50">
+                    <h3 className="text-lg font-semibold text-ink">{stage.name}</h3>
+                    <span className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs text-ink-2">
                       PIC: {stage.pic}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-white/50">{stage.purpose}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-2">{stage.purpose}</p>
 
-                  <ol className="mt-4 space-y-1.5 text-sm text-white/70">
+                  <ol className="mt-4 space-y-1.5 text-sm text-ink-2">
                     {stage.steps.map((step, index) => (
                       <li key={index} className="flex gap-2.5">
                         <span className="mt-0.5 shrink-0 text-xs font-semibold text-brand">
@@ -241,23 +241,23 @@ function SopDocumentView({ document }: { document: SopDocument }) {
                   </ol>
 
                   <div className="mt-4 grid gap-3 md:grid-cols-3">
-                    <div className="sop-accent rounded-lg border border-white/5 bg-field p-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+                    <div className="sop-accent rounded-lg border border-line-soft bg-field p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-ink-2">
                         Output
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-white/60">{stage.output}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-2">{stage.output}</p>
                     </div>
-                    <div className="sop-accent rounded-lg border border-white/5 bg-field p-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+                    <div className="sop-accent rounded-lg border border-line-soft bg-field p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-ink-2">
                         Dokumentasi
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-white/60">{stage.evidence}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-2">{stage.evidence}</p>
                     </div>
-                    <div className="sop-accent rounded-lg border border-white/5 bg-field p-3">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
+                    <div className="sop-accent rounded-lg border border-line-soft bg-field p-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-ink-2">
                         QC
                       </p>
-                      <p className="mt-1 text-xs leading-relaxed text-white/60">{stage.qc}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-2">{stage.qc}</p>
                     </div>
                   </div>
                 </div>
@@ -268,9 +268,9 @@ function SopDocumentView({ document }: { document: SopDocument }) {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="sop-card rounded-xl border border-white/10 bg-surface p-5 md:p-6">
-          <h2 className="text-base font-semibold text-white">Upload Web & Arsip Drive</h2>
-          <ul className="mt-4 space-y-2.5 text-sm text-white/60">
+        <div className="sop-card rounded-xl border border-line bg-surface p-5 md:p-6">
+          <h2 className="text-base font-semibold text-ink">Upload Web & Arsip Drive</h2>
+          <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
             {documentationRules.map((rule, index) => (
               <li key={index} className="flex gap-2.5">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
@@ -280,17 +280,17 @@ function SopDocumentView({ document }: { document: SopDocument }) {
           </ul>
         </div>
 
-        <div className="sop-card rounded-xl border border-white/10 bg-surface p-5 md:p-6">
-          <h2 className="text-base font-semibold text-white">Publikasi Media Sosial</h2>
+        <div className="sop-card rounded-xl border border-line bg-surface p-5 md:p-6">
+          <h2 className="text-base font-semibold text-ink">Publikasi Media Sosial</h2>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {socialPlatforms.map((item) => (
-              <div key={item.platform} className="sop-accent rounded-lg border border-white/5 bg-field p-3">
-                <p className="text-sm font-semibold text-white">{item.platform}</p>
+              <div key={item.platform} className="sop-accent rounded-lg border border-line-soft bg-field p-3">
+                <p className="text-sm font-semibold text-ink">{item.platform}</p>
                 <p className="mt-1 text-xs text-brand-ink">{item.format}</p>
               </div>
             ))}
           </div>
-          <ul className="mt-4 space-y-2.5 text-sm text-white/60">
+          <ul className="mt-4 space-y-2.5 text-sm text-ink-2">
             {socialRules.map((rule, index) => (
               <li key={index} className="flex gap-2.5">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
@@ -301,16 +301,16 @@ function SopDocumentView({ document }: { document: SopDocument }) {
         </div>
       </section>
 
-      <section className="sop-card rounded-xl border border-white/10 bg-surface p-5 md:p-6">
-        <h2 className="text-base font-semibold text-white">{document.liveReportTitle}</h2>
-        <p className="mt-1 text-sm text-white/50">
+      <section className="sop-card rounded-xl border border-line bg-surface p-5 md:p-6">
+        <h2 className="text-base font-semibold text-ink">{document.liveReportTitle}</h2>
+        <p className="mt-1 text-sm text-ink-2">
           {document.liveReportDescription}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {liveReportItems.map((field) => (
             <span
               key={field}
-              className="rounded-lg border border-white/10 bg-field px-3 py-1.5 text-xs text-white/60"
+              className="rounded-lg border border-line bg-field px-3 py-1.5 text-xs text-ink-2"
             >
               {field}
             </span>
@@ -337,7 +337,7 @@ function SopDocumentView({ document }: { document: SopDocument }) {
         />
       </section>
 
-      <p className="pb-4 text-center text-xs text-white/55">
+      <p className="pb-4 text-center text-xs text-ink-2">
         {sopMeta.title} · {sopMeta.version} · {sopMeta.owner}
       </p>
     </div>
@@ -355,10 +355,10 @@ type ChecklistCardProps = {
 
 function ChecklistCard({ title, subtitle, items, prefix, checks, onToggle }: ChecklistCardProps) {
   return (
-    <div className="sop-card rounded-xl border border-white/10 bg-surface p-5 md:p-6">
+    <div className="sop-card rounded-xl border border-line bg-surface p-5 md:p-6">
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-base font-semibold text-white">{title}</h2>
-        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-white/50">
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <span className="rounded-full border border-line bg-surface-2 px-2.5 py-0.5 text-xs text-ink-2">
           {subtitle}
         </span>
       </div>
@@ -375,7 +375,7 @@ function ChecklistCard({ title, subtitle, items, prefix, checks, onToggle }: Che
                   onChange={() => onToggle(key)}
                   className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
                 />
-                <span className={checked ? "text-white/55 line-through" : "text-white/70"}>
+                <span className={checked ? "text-ink-2 line-through" : "text-ink-2"}>
                   {item}
                 </span>
               </label>

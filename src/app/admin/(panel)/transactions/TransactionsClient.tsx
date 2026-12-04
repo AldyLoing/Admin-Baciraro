@@ -35,9 +35,9 @@ type Props = {
 const typeLabel: Record<string, string> = { income: "Pemasukan", expense: "Pengeluaran" };
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand outline-none transition";
 const selectCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink focus:border-brand outline-none transition";
 
 const PER_PAGE = 15;
 
@@ -258,15 +258,15 @@ export default function TransactionsClient({ transactions, projects, accounts, i
     <>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Kas & Transaksi</h1>
-          <p className="text-white/50 mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Kas & Transaksi</h1>
+          <p className="text-ink-2 mt-1">
             Pencatatan pemasukan dan pengeluaran dengan saldo berjalan.
           </p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={exportExcel}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 text-white/60 text-sm font-medium hover:bg-white/5 transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line text-ink-2 text-sm font-medium hover:bg-surface-2 transition"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -288,36 +288,36 @@ export default function TransactionsClient({ transactions, projects, accounts, i
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Saldo</p>
-          <p className={`text-xl font-bold mt-1 ${balance >= 0 ? "text-emerald-400" : "text-red-400"}`}>{formatRupiah(balance)}</p>
-          <p className="text-xs text-white/55 mt-1">saldo berjalan</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Saldo</p>
+          <p className={`text-xl font-bold mt-1 ${balance >= 0 ? "text-ok" : "text-bad"}`}>{formatRupiah(balance)}</p>
+          <p className="text-xs text-ink-2 mt-1">saldo berjalan</p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Pemasukan</p>
-          <p className="text-xl font-bold text-blue-400 mt-1">{formatRupiah(totalIncome)}</p>
-          <p className="text-xs text-white/55 mt-1">{withBalance.filter((t) => t.type === "income").length} transaksi</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Pemasukan</p>
+          <p className="text-xl font-bold text-info mt-1">{formatRupiah(totalIncome)}</p>
+          <p className="text-xs text-ink-2 mt-1">{withBalance.filter((t) => t.type === "income").length} transaksi</p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Pengeluaran</p>
-          <p className="text-xl font-bold text-red-400 mt-1">{formatRupiah(totalExpense)}</p>
-          <p className="text-xs text-white/55 mt-1">{withBalance.filter((t) => t.type === "expense").length} transaksi</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Pengeluaran</p>
+          <p className="text-xl font-bold text-bad mt-1">{formatRupiah(totalExpense)}</p>
+          <p className="text-xs text-ink-2 mt-1">{withBalance.filter((t) => t.type === "expense").length} transaksi</p>
         </div>
       </div>
 
       {error && (
-        <div className="mb-6 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
+        <div className="mb-6 text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
       )}
       {success && (
-        <div className="mb-6 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
+        <div className="mb-6 text-sm text-ok bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
       )}
 
       {showForm && isAdmin && (
-        <form onSubmit={save} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
-          <h2 className="font-semibold text-white">{editingId ? "Ubah Transaksi" : "Tambah Transaksi"}</h2>
+        <form onSubmit={save} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
+          <h2 className="font-semibold text-ink">{editingId ? "Ubah Transaksi" : "Tambah Transaksi"}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Jenis *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Jenis *</label>
               <select value={form.type} onChange={(e) => {
                 const newType = e.target.value as "income" | "expense";
                 setForm({ ...form, type: newType, account_code: newType === "income" ? "4101" : "5119" });
@@ -327,21 +327,21 @@ export default function TransactionsClient({ transactions, projects, accounts, i
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Tanggal *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Tanggal *</label>
               <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Jumlah (Rp) *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Jumlah (Rp) *</label>
               <input type="number" min="0" step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}
                 placeholder="mis. 1500000" className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Sumber / Penerima *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Sumber / Penerima *</label>
               <input type="text" value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}
                 placeholder="mis. Klien X, Transfer, Membeli hosting" className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Project Terkait</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Project Terkait</label>
               <select value={form.project_id} onChange={(e) => setForm({ ...form, project_id: e.target.value })} className={selectCls}>
                 <option value="">Tidak ada</option>
                 {projects.map((p) => (
@@ -350,12 +350,12 @@ export default function TransactionsClient({ transactions, projects, accounts, i
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Deskripsi</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Deskripsi</label>
               <input type="text" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="Catatan singkat..." className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Kategori Akun</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Kategori Akun</label>
               <select value={form.account_code} onChange={(e) => setForm({ ...form, account_code: e.target.value })} className={selectCls}>
                 {form.type === "income" ? (
                   accounts.filter((a) => a.type === "revenue").map((a) => (
@@ -371,7 +371,7 @@ export default function TransactionsClient({ transactions, projects, accounts, i
           </div>
           <div className="flex gap-3">
             <button type="submit" disabled={saving}
-              className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
+              className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
               {saving && (
                 <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 12a8 8 0 018-8v0a8 8 0 018 8" />
@@ -380,7 +380,7 @@ export default function TransactionsClient({ transactions, projects, accounts, i
               {saving ? "Menyimpan..." : editingId ? "Simpan Perubahan" : "Tambah Transaksi"}
             </button>
             <button type="button" onClick={() => setShowForm(false)}
-              className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition">
+              className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition">
               Batal
             </button>
           </div>
@@ -390,12 +390,12 @@ export default function TransactionsClient({ transactions, projects, accounts, i
       <div className="flex flex-col sm:flex-row flex-wrap gap-2 mb-4">
         {(["all", "income", "expense"] as const).map((f) => (
           <button key={f} onClick={() => { setFilter(f); setPage(1); }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${filter === f ? "bg-brand text-on-brand" : "bg-surface border border-white/10 text-white/60 hover:bg-white/5"}`}>
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${filter === f ? "bg-brand text-on-brand" : "bg-surface border border-line text-ink-2 hover:bg-surface-2"}`}>
             {f === "all" ? "Semua" : typeLabel[f]}
           </button>
         ))}
         <select value={month} onChange={(e) => { setMonth(e.target.value); setPage(1); }}
-          className="px-4 py-2 rounded-lg text-sm font-medium bg-surface border border-white/10 text-white/60 focus:border-brand outline-none transition">
+          className="px-4 py-2 rounded-lg text-sm font-medium bg-surface border border-line text-ink-2 focus:border-brand outline-none transition">
           <option value="all">Semua bulan</option>
           {months.map((m) => (
             <option key={m} value={m}>
@@ -404,7 +404,7 @@ export default function TransactionsClient({ transactions, projects, accounts, i
           ))}
         </select>
         <select value={accountFilter} onChange={(e) => { setAccountFilter(e.target.value); setPage(1); }}
-          className="px-4 py-2 rounded-lg text-sm font-medium bg-surface border border-white/10 text-white/60 focus:border-brand outline-none transition">
+          className="px-4 py-2 rounded-lg text-sm font-medium bg-surface border border-line text-ink-2 focus:border-brand outline-none transition">
           <option value="all">Semua akun</option>
           {accounts.map((a) => (
             <option key={a.code} value={a.code}>{a.code} — {a.name}</option>
@@ -414,16 +414,16 @@ export default function TransactionsClient({ transactions, projects, accounts, i
       </div>
 
       {filtered.length === 0 ? (
-        <div className="bg-surface rounded-xl border border-dashed border-white/20 p-16 text-center text-white/55">
+        <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center text-ink-2">
           <p className="text-lg font-medium mb-1">Belum ada transaksi</p>
           <p className="text-sm">Catat pemasukan dan pengeluaran kas Baciraro.</p>
         </div>
       ) : (
         <>
-          <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+          <div className="bg-surface rounded-xl border border-line overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                <tr className="text-left text-xs text-ink-2 border-b border-line">
                   <th className="px-4 py-3 font-medium">Tanggal</th>
                   <th className="px-4 py-3 font-medium hidden md:table-cell">Referensi</th>
                   <th className="px-4 py-3 font-medium">Jenis</th>
@@ -437,43 +437,43 @@ export default function TransactionsClient({ transactions, projects, accounts, i
                 {paginated.map((t) => {
                   const project = t.project_id ? projectMap.get(t.project_id) : null;
                   return (
-                    <tr key={t.id} className="border-b border-white/5 hover:bg-white/5">
-                      <td className="px-4 py-3 text-white/60 whitespace-nowrap">{formatDate(t.date)}</td>
-                      <td className="px-4 py-3 font-mono text-xs text-white/50 whitespace-nowrap hidden md:table-cell">{t.reference || "-"}</td>
+                    <tr key={t.id} className="border-b border-line-soft hover:bg-surface-2">
+                      <td className="px-4 py-3 text-ink-2 whitespace-nowrap">{formatDate(t.date)}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-ink-2 whitespace-nowrap hidden md:table-cell">{t.reference || "-"}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${t.type === "income" ? "bg-blue-500/10 text-blue-400" : "bg-red-500/10 text-red-400"}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${t.type === "income" ? "bg-blue-500/10 text-info" : "bg-red-500/10 text-bad"}`}>
                           {typeLabel[t.type]}
                         </span>
                       </td>
                       <td className="px-4 py-3 min-w-[220px]">
-                        <p className="font-medium text-white">
+                        <p className="font-medium text-ink">
                           {t.source}
                           {t.status === "void" && (
-                            <span className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 align-middle">DIBATALKAN</span>
+                            <span className="ml-2 px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-bad align-middle">DIBATALKAN</span>
                           )}
                         </p>
-                        <p className="text-xs text-white/55 truncate">
+                        <p className="text-xs text-ink-2 truncate">
                           {t.description || "-"}
                           {project ? ` · ${project.name}` : ""}
                         </p>
                         {t.account_code && (
-                          <p className="text-xs text-white/55 mt-0.5">
+                          <p className="text-xs text-ink-2 mt-0.5">
                             {t.account_code} — {accountMap.get(t.account_code)?.name ?? "Unknown"}
                           </p>
                         )}
                       </td>
-                      <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap ${t.type === "income" ? "text-blue-400" : "text-red-400"}`}>
+                      <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap ${t.type === "income" ? "text-info" : "text-bad"}`}>
                         {t.type === "income" ? "+" : "-"}{formatRupiah(t.amount)}
                       </td>
-                      <td className="px-4 py-3 text-right text-white/60 whitespace-nowrap">{formatRupiah(t.balance)}</td>
+                      <td className="px-4 py-3 text-right text-ink-2 whitespace-nowrap">{formatRupiah(t.balance)}</td>
                       {isAdmin && (
                         <td className="px-4 py-3 whitespace-nowrap text-right">
-                          <button onClick={() => openEdit(t)} className="p-1.5 text-white/55 hover:text-brand-ink transition" aria-label="Ubah">
+                          <button onClick={() => openEdit(t)} className="p-1.5 text-ink-2 hover:text-brand-ink transition" aria-label="Ubah">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
                           </button>
-                          <button onClick={() => remove(t.id)} className="p-1.5 text-white/55 hover:text-red-400 transition" aria-label="Batalkan transaksi">
+                          <button onClick={() => remove(t.id)} className="p-1.5 text-ink-2 hover:text-bad transition" aria-label="Batalkan transaksi">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>

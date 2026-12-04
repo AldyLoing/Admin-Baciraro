@@ -86,9 +86,9 @@ function relativeTime(dateStr: string): string {
 }
 
 const rankBadge = [
-  "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30",
+  "bg-yellow-500/20 text-warn border border-yellow-500/30",
   "bg-gray-300/10 text-gray-300 border border-gray-400/20",
-  "bg-orange-600/15 text-orange-400 border border-orange-500/20",
+  "bg-orange-600/15 text-brand-ink border border-orange-500/20",
 ];
 
 const RANGES = [
@@ -103,7 +103,7 @@ const quickActions: { href: string; label: string; icon: IconName; color: string
   { href: "/admin/transactions", label: "Pemasukan", icon: "plus", color: "text-ok" },
   { href: "/admin/transactions", label: "Pengeluaran", icon: "minus", color: "text-bad" },
   { href: "/admin/schedule", label: "Tugas", icon: "cal", color: "text-info" },
-  { href: "/admin/meetings", label: "Rapat", icon: "chat", color: "text-[#c4b5fd]" },
+  { href: "/admin/meetings", label: "Rapat", icon: "chat", color: "text-violet" },
   { href: "/admin/payouts", label: "Payout", icon: "coin", color: "text-warn" },
 ];
 
@@ -124,7 +124,7 @@ function Stat({
     <Card className="flex flex-col gap-2.5 px-5 py-[18px]">
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-medium text-ink-2">{label}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.06] text-ink-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-2 text-ink-2">
           <Icon name={icon} className="h-4 w-4" strokeWidth={2} />
         </span>
       </div>
@@ -216,7 +216,7 @@ export default function DashboardClient({
                 onClick={() => pickRange(r.key, r.months)}
                 className={cn(
                   "h-8 rounded-[7px] px-3 text-[13px] transition",
-                  range === r.key ? "bg-[#26262b] font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"
+                  range === r.key ? "bg-surface-sunk font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"
                 )}
               >
                 {r.label}
@@ -228,7 +228,7 @@ export default function DashboardClient({
               onClick={() => setRange("custom")}
               className={cn(
                 "h-8 rounded-[7px] px-3 text-[13px] transition",
-                range === "custom" ? "bg-[#26262b] font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"
+                range === "custom" ? "bg-surface-sunk font-semibold text-ink" : "font-medium text-ink-2 hover:text-ink"
               )}
             >
               Kustom
@@ -303,8 +303,8 @@ export default function DashboardClient({
           ) : (
             <ul>
               {overdueTasks.map((t) => (
-                <li key={`task-${t.id}`} className="flex items-center gap-3 border-t border-[#1f1f23] py-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2e1414] text-bad">
+                <li key={`task-${t.id}`} className="flex items-center gap-3 border-t border-line-soft py-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-bad-soft text-bad">
                     <Icon name="alert" className="h-4 w-4" strokeWidth={2} />
                   </span>
                   <span className="min-w-0 flex-1 text-sm text-ink">Tugas “{t.title}” terlambat</span>
@@ -314,8 +314,8 @@ export default function DashboardClient({
                 </li>
               ))}
               {pendingPayouts.map((p) => (
-                <li key={`payout-${p.id}`} className="flex items-center gap-3 border-t border-[#1f1f23] py-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2b220c] text-warn">
+                <li key={`payout-${p.id}`} className="flex items-center gap-3 border-t border-line-soft py-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-warn-soft text-warn">
                     <Icon name="coin" className="h-4 w-4" strokeWidth={2} />
                   </span>
                   <span className="min-w-0 flex-1 text-sm text-ink">Payout “{p.project_name}” belum difinalisasi</span>
@@ -335,7 +335,7 @@ export default function DashboardClient({
               <Link
                 key={a.label}
                 href={a.href}
-                className="flex h-11 items-center gap-2.5 rounded-[10px] border border-line bg-surface-2 px-3 text-sm font-medium text-ink transition hover:border-line-2 hover:bg-white/[0.08]"
+                className="flex h-11 items-center gap-2.5 rounded-[10px] border border-line bg-surface-2 px-3 text-sm font-medium text-ink transition hover:border-line-2 hover:bg-surface-sunk"
               >
                 <span className={cn("flex", a.color)}>
                   <Icon name={a.icon} className="h-4 w-4" strokeWidth={2} />
@@ -382,7 +382,7 @@ export default function DashboardClient({
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-4">
             <p className="text-[13px] font-medium text-ink-2">Total kredit</p>
-            <p className="mt-1.5 text-lg font-bold text-[#c4b5fd]">{formatRupiah(totalJournalCredit)}</p>
+            <p className="mt-1.5 text-lg font-bold text-violet">{formatRupiah(totalJournalCredit)}</p>
             <p className="mt-1 text-xs text-ink-3">dari semua jurnal</p>
           </div>
           <div className="rounded-xl border border-line bg-surface-2 p-4">
@@ -423,7 +423,7 @@ export default function DashboardClient({
                 <Link
                   key={project.id}
                   href={`/admin/projects/${project.id}`}
-                  className="group flex items-center justify-between rounded-lg border border-transparent p-3 transition hover:border-line hover:bg-white/5"
+                  className="group flex items-center justify-between rounded-lg border border-transparent p-3 transition hover:border-line hover:bg-surface-2"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink group-hover:text-brand-ink">{project.name}</p>
@@ -487,7 +487,7 @@ export default function DashboardClient({
                           <p className="ml-2 shrink-0 text-sm font-semibold text-ink">{formatRupiah(m.totalIncome)}</p>
                         </div>
                         <div className="mt-1 flex items-center gap-2">
-                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-soft">
                             <div
                               className={cn("h-full rounded-full transition-all duration-500", i === 0 ? "bg-brand" : "bg-zinc-600")}
                               style={{ width: `${barWidth}%` }}

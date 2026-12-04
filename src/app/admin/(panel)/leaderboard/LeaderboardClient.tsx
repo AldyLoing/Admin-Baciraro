@@ -83,8 +83,8 @@ export default function LeaderboardClient({
 
   return (
     <div className="max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-1">Leaderboard Koin</h1>
-      <p className="text-white/50 mb-6 text-sm">
+      <h1 className="text-2xl font-bold text-ink mb-1">Leaderboard Koin</h1>
+      <p className="text-ink-2 mb-6 text-sm">
         Peringkat customer berdasarkan total koin yang dikumpulkan.
       </p>
 
@@ -99,11 +99,11 @@ export default function LeaderboardClient({
           {podium.map((c, i) => (
             <div
               key={c.id}
-              className="bg-surface border border-white/10 rounded-2xl p-5 flex flex-col items-center text-center"
+              className="bg-surface border border-line rounded-2xl p-5 flex flex-col items-center text-center"
             >
               <div className="text-2xl mb-2">{RANK_ICONS[i]}</div>
               <Avatar row={c} color={RANK_COLORS[i]} />
-              <p className="text-white font-semibold mt-3 truncate w-full">
+              <p className="text-ink font-semibold mt-3 truncate w-full">
                 {c.name || "Customer"}
               </p>
               <p
@@ -112,19 +112,19 @@ export default function LeaderboardClient({
               >
                 {c.total_points.toLocaleString("id-ID")}
               </p>
-              <p className="text-xs text-white/55">{c.claim_count} klaim</p>
+              <p className="text-xs text-ink-2">{c.claim_count} klaim</p>
             </div>
           ))}
         </div>
       )}
 
-      <div className="bg-surface border border-white/10 rounded-2xl p-5">
+      <div className="bg-surface border border-line rounded-2xl p-5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari nama / email / no. HP..."
-            className="flex-1 px-4 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white placeholder:text-white/55 focus:border-brand outline-none text-sm"
+            className="flex-1 px-4 py-2.5 rounded-lg bg-surface-2 border border-line text-ink placeholder:text-ink-2 focus:border-brand outline-none text-sm"
           />
           <div className="flex gap-2 text-sm">
             {(
@@ -140,7 +140,7 @@ export default function LeaderboardClient({
                 className={`px-3 py-2 rounded-lg transition ${
                   sort === k
                     ? "bg-brand text-on-brand"
-                    : "bg-white/5 text-white/60 hover:text-white"
+                    : "bg-surface-2 text-ink-2 hover:text-ink"
                 }`}
               >
                 {label}
@@ -152,7 +152,7 @@ export default function LeaderboardClient({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-white/55 text-left border-b border-white/10">
+              <tr className="text-ink-2 text-left border-b border-line">
                 <th className="py-2 pr-3 font-medium">#</th>
                 <th className="py-2 pr-3 font-medium">Customer</th>
                 <th className="py-2 pr-3 font-medium text-right">Koin</th>
@@ -165,17 +165,17 @@ export default function LeaderboardClient({
               {sorted.map((c, i) => (
                 <tr
                   key={c.id}
-                  className="border-b border-white/5 hover:bg-white/[0.03]"
+                  className="border-b border-line-soft hover:bg-surface-2"
                 >
-                  <td className="py-3 pr-3 text-white/55 tabular-nums">{i + 1}</td>
+                  <td className="py-3 pr-3 text-ink-2 tabular-nums">{i + 1}</td>
                   <td className="py-3 pr-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar row={c} size={9} />
                       <div className="min-w-0">
-                        <p className="text-white font-medium truncate">
+                        <p className="text-ink font-medium truncate">
                           {c.name || "Customer"}
                         </p>
-                        <p className="text-white/55 text-xs truncate">
+                        <p className="text-ink-2 text-xs truncate">
                           {c.email || c.phone || "—"}
                         </p>
                       </div>
@@ -184,20 +184,20 @@ export default function LeaderboardClient({
                   <td className="py-3 pr-3 text-right font-bold text-brand tabular-nums">
                     {c.total_points.toLocaleString("id-ID")}
                   </td>
-                  <td className="py-3 pr-3 text-right text-white/80 tabular-nums">
+                  <td className="py-3 pr-3 text-right text-ink tabular-nums">
                     {c.claim_count}
                   </td>
-                  <td className="py-3 pr-3 text-right text-white/50 tabular-nums text-xs">
+                  <td className="py-3 pr-3 text-right text-ink-2 tabular-nums text-xs">
                     {c.event_points} / {c.product_points}
                   </td>
-                  <td className="py-3 text-right text-white/50 text-xs whitespace-nowrap">
+                  <td className="py-3 text-right text-ink-2 text-xs whitespace-nowrap">
                     {fmtDate(c.last_claim_at)}
                   </td>
                 </tr>
               ))}
               {sorted.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-white/55">
+                  <td colSpan={6} className="py-8 text-center text-ink-2">
                     Tidak ada customer yang cocok.
                   </td>
                 </tr>
@@ -220,11 +220,11 @@ function StatCard({
   accent?: boolean;
 }) {
   return (
-    <div className="bg-surface border border-white/10 rounded-2xl p-5">
-      <p className="text-white/55 text-xs uppercase tracking-wide">{label}</p>
+    <div className="bg-surface border border-line rounded-2xl p-5">
+      <p className="text-ink-2 text-xs uppercase tracking-wide">{label}</p>
       <p
         className={`text-3xl font-bold mt-1 tabular-nums ${
-          accent ? "text-brand" : "text-white"
+          accent ? "text-brand" : "text-ink"
         }`}
       >
         {value.toLocaleString("id-ID")}
@@ -264,7 +264,7 @@ function Avatar({ row, color, size = 12 }: { row: Row; color?: string; size?: nu
         height: dim,
         background: color || "#C44A3A",
       }}
-      className="rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
+      className="rounded-full flex items-center justify-center text-sm font-bold text-ink flex-shrink-0"
     >
       {initials(row.name)}
     </div>

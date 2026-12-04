@@ -3,13 +3,13 @@ import { cn } from "@/lib/utils";
 export type BadgeTone = "blue" | "amber" | "green" | "red" | "purple" | "orange" | "gray";
 
 const tones: Record<BadgeTone, string> = {
-  blue: "bg-[#0f1d33] text-info",
-  amber: "bg-[#2b220c] text-warn",
-  green: "bg-[#0f2a1a] text-ok",
-  red: "bg-[#2e1414] text-bad",
-  purple: "bg-[#1e1a33] text-[#c4b5fd]",
+  blue: "bg-info/15 text-info",
+  amber: "bg-warn-soft text-warn",
+  green: "bg-ok-soft text-ok",
+  red: "bg-bad-soft text-bad",
+  purple: "bg-violet/15 text-violet",
   orange: "bg-brand-soft text-brand-ink",
-  gray: "bg-[#1f1f23] text-[#c4c4cc]",
+  gray: "bg-surface-sunk text-ink-2",
 };
 
 export default function Badge({

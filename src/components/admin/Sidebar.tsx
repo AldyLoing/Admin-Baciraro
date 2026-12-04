@@ -169,7 +169,7 @@ export default function Sidebar({ name, role, isAdmin, avatarUrl }: SidebarProps
                         "flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition",
                         active
                           ? "bg-brand-soft text-brand-ink font-semibold"
-                          : "text-[#c4c4cc] hover:bg-white/5 hover:text-ink"
+                          : "text-ink-2 hover:bg-surface-2 hover:text-ink"
                       )}
                     >
                       <Icon name={item.icon} className="w-[18px] h-[18px]" />
@@ -210,7 +210,7 @@ export default function Sidebar({ name, role, isAdmin, avatarUrl }: SidebarProps
           </div>
           <button
             onClick={() => setShowChangePassword(true)}
-            className="w-full flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-medium text-ink-2 hover:text-ink hover:bg-white/5 transition mb-1"
+            className="w-full flex h-9 items-center justify-center gap-2 rounded-lg text-sm font-medium text-ink-2 hover:text-ink hover:bg-surface-2 transition mb-1"
           >
             <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />

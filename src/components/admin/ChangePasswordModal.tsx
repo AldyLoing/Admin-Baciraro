@@ -51,17 +51,17 @@ export default function ChangePasswordModal({ open, onClose }: Props) {
   }
 
   const inputCls =
-    "w-full px-3 py-2 rounded-lg border border-white/10 bg-field text-white text-sm placeholder:text-white/55 focus:border-brand outline-none";
+    "w-full px-3 py-2 rounded-lg border border-line bg-field text-ink text-sm placeholder:text-ink-2 focus:border-brand outline-none";
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-sm bg-surface border border-white/10 rounded-xl p-6 shadow-2xl">
+      <div className="relative w-full max-w-sm bg-surface border border-line rounded-xl p-6 shadow-2xl">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-white">Ganti Password</h2>
+          <h2 className="text-lg font-bold text-ink">Ganti Password</h2>
           <button
             onClick={onClose}
-            className="text-white/55 hover:text-white transition p-1"
+            className="text-ink-2 hover:text-ink transition p-1"
             aria-label="Tutup"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -73,12 +73,12 @@ export default function ChangePasswordModal({ open, onClose }: Props) {
         {success ? (
           <div className="text-center py-2">
             <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-emerald-500/10 flex items-center justify-center">
-              <svg className="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-6 h-6 text-ok" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <p className="text-white text-sm font-medium">Password berhasil diubah.</p>
-            <p className="text-white/50 text-xs mt-1">Gunakan password baru saat login berikutnya.</p>
+            <p className="text-ink text-sm font-medium">Password berhasil diubah.</p>
+            <p className="text-ink-2 text-xs mt-1">Gunakan password baru saat login berikutnya.</p>
             <button
               onClick={onClose}
               className="mt-5 w-full px-4 py-2 rounded-lg bg-brand text-on-brand text-sm font-semibold hover:opacity-90 transition"
@@ -89,7 +89,7 @@ export default function ChangePasswordModal({ open, onClose }: Props) {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Password Lama</label>
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">Password Lama</label>
               <input
                 type="password"
                 value={current}
@@ -101,7 +101,7 @@ export default function ChangePasswordModal({ open, onClose }: Props) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Password Baru</label>
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">Password Baru</label>
               <input
                 type="password"
                 value={next}
@@ -112,7 +112,7 @@ export default function ChangePasswordModal({ open, onClose }: Props) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-white/60 mb-1.5">Konfirmasi Password Baru</label>
+              <label className="block text-xs font-medium text-ink-2 mb-1.5">Konfirmasi Password Baru</label>
               <input
                 type="password"
                 value={confirm}
@@ -124,7 +124,7 @@ export default function ChangePasswordModal({ open, onClose }: Props) {
             </div>
 
             {error && (
-              <p className="text-red-400 text-xs bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+              <p className="text-bad text-xs bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
                 {error}
               </p>
             )}

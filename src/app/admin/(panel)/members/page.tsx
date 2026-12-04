@@ -47,8 +47,8 @@ export default async function AdminMembersPage() {
 
   const statusLabel: Record<string, string> = { active: "Aktif", completed: "Selesai", paid: "Dibayar" };
   const statusColor: Record<string, string> = {
-    active: "bg-blue-500/10 text-blue-400",
-    completed: "bg-emerald-500/10 text-emerald-400",
+    active: "bg-blue-500/10 text-info",
+    completed: "bg-emerald-500/10 text-ok",
     paid: "bg-green-600 text-white",
   };
 
@@ -92,8 +92,8 @@ export default async function AdminMembersPage() {
   return (
     <div className="max-w-6xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl md:text-3xl font-bold text-white">Statistik Anggota</h1>
-        <p className="text-white/50 mt-1">
+        <h1 className="text-2xl md:text-3xl font-bold text-ink">Statistik Anggota</h1>
+        <p className="text-ink-2 mt-1">
           Data anggota dari tim Baciraro (halaman /leadership). Jumlah project yang ditangani dan
           pendapatan setiap anggota (Kas Baciraro {KAS_PERCENT}% dipotong otomatis).
         </p>
@@ -115,30 +115,30 @@ export default async function AdminMembersPage() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Total Anggota</p>
-          <p className="text-base sm:text-xl font-bold text-white mt-1">{stats.length} orang</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Total Anggota</p>
+          <p className="text-base sm:text-xl font-bold text-ink mt-1">{stats.length} orang</p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Project Ditangani</p>
-          <p className="text-base sm:text-xl font-bold text-white mt-1">{stats.reduce((s, m) => s + m.projectCount, 0)}</p>
-          <p className="text-xs text-white/55 mt-1">total keterlibatan</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Project Ditangani</p>
+          <p className="text-base sm:text-xl font-bold text-ink mt-1">{stats.reduce((s, m) => s + m.projectCount, 0)}</p>
+          <p className="text-xs text-ink-2 mt-1">total keterlibatan</p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Total Dibayar ke Anggota</p>
-          <p className="text-base sm:text-xl font-bold text-emerald-400 mt-1">{formatRupiah(totalIncomeAll)}</p>
-          <p className="text-xs text-white/55 mt-1">dari payout</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Total Dibayar ke Anggota</p>
+          <p className="text-base sm:text-xl font-bold text-ok mt-1">{formatRupiah(totalIncomeAll)}</p>
+          <p className="text-xs text-ink-2 mt-1">dari payout</p>
         </div>
-        <div className="bg-surface rounded-xl border border-white/10 p-5">
-          <p className="text-sm text-white/50">Payout Belum Dibayar</p>
+        <div className="bg-surface rounded-xl border border-line p-5">
+          <p className="text-sm text-ink-2">Payout Belum Dibayar</p>
           <p className="text-base sm:text-xl font-bold text-brand-ink mt-1">{formatRupiah(pendingPayout)}</p>
-          <p className="text-xs text-white/55 mt-1">pending + diproses</p>
+          <p className="text-xs text-ink-2 mt-1">pending + diproses</p>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {stats.filter((m) => m.projectCount > 0).map((m) => (
-          <div key={m.id} className="bg-surface rounded-xl border border-white/10 p-6">
+          <div key={m.id} className="bg-surface rounded-xl border border-line p-6">
             <div className="flex items-center gap-4 mb-4">
               {m.photo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -150,40 +150,40 @@ export default async function AdminMembersPage() {
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold text-white">{m.name}</p>
+                  <p className="font-semibold text-ink">{m.name}</p>
                   {m.is_admin && (
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-brand text-white font-medium">ADMIN</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-brand text-on-brand font-medium">ADMIN</span>
                   )}
                 </div>
-                <p className="text-sm text-white/50">{m.role}</p>
+                <p className="text-sm text-ink-2">{m.role}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-lg font-bold text-emerald-400">{formatRupiah(m.totalIncome)}</p>
-                <p className="text-xs text-white/55">payout diterima</p>
+                <p className="text-lg font-bold text-ok">{formatRupiah(m.totalIncome)}</p>
+                <p className="text-xs text-ink-2">payout diterima</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-              <div className="bg-white/5 rounded-lg p-3 text-center">
-                <p className="text-lg font-bold text-white">{m.projectCount}</p>
-                <p className="text-xs text-white/50">Project</p>
+              <div className="bg-surface-2 rounded-lg p-3 text-center">
+                <p className="text-lg font-bold text-ink">{m.projectCount}</p>
+                <p className="text-xs text-ink-2">Project</p>
               </div>
-              <div className="bg-white/5 rounded-lg p-3 text-center">
-                <p className="text-lg font-bold text-blue-400">{m.activeProjects}</p>
-                <p className="text-xs text-white/50">Aktif</p>
+              <div className="bg-surface-2 rounded-lg p-3 text-center">
+                <p className="text-lg font-bold text-info">{m.activeProjects}</p>
+                <p className="text-xs text-ink-2">Aktif</p>
               </div>
-              <div className="bg-white/5 rounded-lg p-3 text-center">
-                <p className="text-lg font-bold text-emerald-400">{m.paidProjects}</p>
-                <p className="text-xs text-white/50">Dibayar</p>
+              <div className="bg-surface-2 rounded-lg p-3 text-center">
+                <p className="text-lg font-bold text-ok">{m.paidProjects}</p>
+                <p className="text-xs text-ink-2">Dibayar</p>
               </div>
-              <div className="bg-white/5 rounded-lg p-3 text-center">
-                <p className="text-lg font-bold text-purple-400">{m.txCreated}</p>
-                <p className="text-xs text-white/50">Transaksi</p>
+              <div className="bg-surface-2 rounded-lg p-3 text-center">
+                <p className="text-lg font-bold text-violet">{m.txCreated}</p>
+                <p className="text-xs text-ink-2">Transaksi</p>
               </div>
             </div>
 
             {m.pendingIncome > 0 && (
-              <p className="text-xs text-orange-400 mb-3 bg-brand/10 rounded-lg px-3 py-2">
+              <p className="text-xs text-brand-ink mb-3 bg-brand/10 rounded-lg px-3 py-2">
                 Belum dibayar: {formatRupiah(m.pendingIncome)} (project selesai, menunggu pembayaran)
               </p>
             )}
@@ -191,18 +191,18 @@ export default async function AdminMembersPage() {
             {m.rows.length > 0 ? (
               <div className="space-y-2">
                 {m.rows.map((pm: any) => (
-                  <div key={pm.project_id} className="flex items-center justify-between text-sm py-1.5 border-t border-white/5">
+                  <div key={pm.project_id} className="flex items-center justify-between text-sm py-1.5 border-t border-line-soft">
                     <div className="min-w-0 flex-1 pr-3">
-                      <Link href={`/admin/projects/${pm.project_id}`} className="font-medium text-white hover:text-brand-ink transition truncate block">
+                      <Link href={`/admin/projects/${pm.project_id}`} className="font-medium text-ink hover:text-brand-ink transition truncate block">
                         {pm.projects?.name}
                       </Link>
                     </div>
                     <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium mr-3 ${statusColor[pm.projects?.status]}`}>
                       {statusLabel[pm.projects?.status] ?? pm.projects?.status}
                     </span>
-                    <span className="text-xs text-white/50 mr-3">{pm.contribution_percent}%</span>
+                    <span className="text-xs text-ink-2 mr-3">{pm.contribution_percent}%</span>
                     {pm.projects?.status === "paid" && (
-                      <span className="font-semibold text-emerald-400 w-24 text-right">
+                      <span className="font-semibold text-ok w-24 text-right">
                         {formatRupiah(((Number(pm.projects?.total_value) * (100 - KAS_PERCENT)) / 100) * (Number(pm.contribution_percent) / 100))}
                       </span>
                     )}
@@ -210,7 +210,7 @@ export default async function AdminMembersPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-white/55 text-center py-3">Belum terlibat di project mana pun.</p>
+              <p className="text-xs text-ink-2 text-center py-3">Belum terlibat di project mana pun.</p>
             )}
           </div>
         ))}

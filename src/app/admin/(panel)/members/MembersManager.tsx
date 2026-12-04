@@ -35,9 +35,9 @@ const emptyForm = {
 };
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand outline-none transition";
 const selectCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink focus:border-brand outline-none transition";
 
 const divisionOptions = ["business", "technology", "operations", "technical"];
 
@@ -140,8 +140,8 @@ export default function MembersManager({ members, isAdmin }: Props) {
     <div className="mb-8">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-white">Kelola Anggota</h2>
-          <p className="text-sm text-white/50 mt-0.5">
+          <h2 className="text-lg font-semibold text-ink">Kelola Anggota</h2>
+          <p className="text-sm text-ink-2 mt-0.5">
             Tambah, ubah, atau nonaktifkan anggota tim. Perubahan juga tampil di halaman publik /leadership.
           </p>
         </div>
@@ -157,28 +157,28 @@ export default function MembersManager({ members, isAdmin }: Props) {
       </div>
 
       {error && (
-        <div className="mt-4 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
+        <div className="mt-4 text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
       )}
       {success && (
-        <div className="mt-4 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
+        <div className="mt-4 text-sm text-ok bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
       )}
 
       {showForm && (
-        <form onSubmit={save} className="mt-4 bg-surface rounded-xl border border-white/10 p-6 space-y-4">
-          <h3 className="font-semibold text-white">{editing ? `Ubah: ${editing.name}` : "Tambah Anggota Baru"}</h3>
+        <form onSubmit={save} className="mt-4 bg-surface rounded-xl border border-line p-6 space-y-4">
+          <h3 className="font-semibold text-ink">{editing ? `Ubah: ${editing.name}` : "Tambah Anggota Baru"}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Nama *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Nama *</label>
               <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="mis. Budi Santoso" className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Role</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Role</label>
               <input type="text" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}
                 placeholder="mis. Desainer" className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Divisi</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Divisi</label>
               <select value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })} className={selectCls}>
                 {divisionOptions.map((d) => (
                   <option key={d} value={d}>{d}</option>
@@ -186,19 +186,19 @@ export default function MembersManager({ members, isAdmin }: Props) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Foto (URL)</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Foto (URL)</label>
               <input type="url" value={form.photo_url} onChange={(e) => setForm({ ...form, photo_url: e.target.value })}
                 placeholder="https://.../foto.png" className={inputCls} />
             </div>
             {!editing && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-1">Email (login) *</label>
+                  <label className="block text-sm font-medium text-ink-2 mb-1">Email (login) *</label>
                   <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value, username: e.target.value })}
                     placeholder="mis. budi@baciraro.id" className={inputCls} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-1">Password *</label>
+                  <label className="block text-sm font-medium text-ink-2 mb-1">Password *</label>
                   <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
                     placeholder="Kata sandi awal anggota" className={inputCls} />
                 </div>
@@ -207,33 +207,33 @@ export default function MembersManager({ members, isAdmin }: Props) {
             {editing && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-1">Email (login)</label>
+                  <label className="block text-sm font-medium text-ink-2 mb-1">Email (login)</label>
                   <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value, username: e.target.value })}
                     className={inputCls} />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-white/70 mb-1">Password Baru</label>
+                  <label className="block text-sm font-medium text-ink-2 mb-1">Password Baru</label>
                   <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
                     placeholder="Kosongkan jika tidak diubah" className={inputCls} />
                 </div>
               </>
             )}
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Status</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Status</label>
               <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className={selectCls}>
                 <option value="active">Aktif</option>
                 <option value="inactive">Nonaktif</option>
               </select>
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm text-white/70">
+          <label className="flex items-center gap-2 text-sm text-ink-2">
             <input type="checkbox" checked={form.is_admin} onChange={(e) => setForm({ ...form, is_admin: e.target.checked })}
               className="w-4 h-4 accent-brand" />
             Beri akses admin
           </label>
           <div className="flex gap-3">
             <button type="submit" disabled={saving}
-              className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
+              className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
               {saving && (
                 <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 12a8 8 0 018-8v0a8 8 0 018 8" />
@@ -242,7 +242,7 @@ export default function MembersManager({ members, isAdmin }: Props) {
               {saving ? "Menyimpan..." : editing ? "Simpan Perubahan" : "Tambah Anggota"}
             </button>
             <button type="button" onClick={() => setShowForm(false)}
-              className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition">
+              className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition">
               Batal
             </button>
           </div>
@@ -251,7 +251,7 @@ export default function MembersManager({ members, isAdmin }: Props) {
 
       <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
         {members.map((m) => (
-          <div key={m.id} className="bg-surface rounded-xl border border-white/10 px-4 py-3 flex items-center gap-3">
+          <div key={m.id} className="bg-surface rounded-xl border border-line px-4 py-3 flex items-center gap-3">
             {m.photo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={m.photo_url} alt={m.name} className="w-9 h-9 rounded-full object-cover shrink-0" />
@@ -261,26 +261,26 @@ export default function MembersManager({ members, isAdmin }: Props) {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-white truncate">
+              <p className="text-sm font-medium text-ink truncate">
                 {m.name}
                 {m.status === "inactive" && (
-                  <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-white/10 text-white/50 font-medium">NONAKTIF</span>
+                  <span className="ml-2 text-xs px-1.5 py-0.5 rounded bg-surface-sunk text-ink-2 font-medium">NONAKTIF</span>
                 )}
               </p>
-              <p className="text-xs text-white/50 truncate">
+              <p className="text-xs text-ink-2 truncate">
                 {m.role}{m.division ? ` · ${m.division}` : ""}{m.is_admin ? " · Admin" : ""}
               </p>
               {m.username && (
-                <p className="text-xs text-white/55 truncate">@{m.username}</p>
+                <p className="text-xs text-ink-2 truncate">@{m.username}</p>
               )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <button onClick={() => openEdit(m)} className="p-1.5 text-white/55 hover:text-brand-ink transition" aria-label="Ubah">
+              <button onClick={() => openEdit(m)} className="p-1.5 text-ink-2 hover:text-brand-ink transition" aria-label="Ubah">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
               </button>
-              <button onClick={() => remove(m)} className="p-1.5 text-white/55 hover:text-red-400 transition" aria-label="Nonaktifkan anggota">
+              <button onClick={() => remove(m)} className="p-1.5 text-ink-2 hover:text-bad transition" aria-label="Nonaktifkan anggota">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                 </svg>

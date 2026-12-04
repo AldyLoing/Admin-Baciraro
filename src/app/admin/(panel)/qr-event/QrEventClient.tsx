@@ -26,7 +26,7 @@ function QrImage({ value }: { value: string }) {
       .catch(() => {});
     return () => { active = false; };
   }, [value]);
-  if (!src) return <div className="w-full max-w-[320px] aspect-square bg-white/10 animate-pulse rounded-lg" />;
+  if (!src) return <div className="w-full max-w-[320px] aspect-square bg-surface-sunk animate-pulse rounded-lg" />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt="QR Code" className="w-full max-w-[320px] aspect-square rounded-lg" />;
 }
@@ -98,35 +98,35 @@ export default function QrEventClient() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-1">QR Koin Event</h1>
-      <p className="text-white/50 mb-6 text-sm">
+      <h1 className="text-2xl font-bold text-ink mb-1">QR Koin Event</h1>
+      <p className="text-ink-2 mb-6 text-sm">
         Tentukan jumlah koin, lalu generate QR sekali pakai. Customer wajib login untuk klaim.
       </p>
 
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="bg-surface border border-white/10 rounded-2xl p-6">
-          <h2 className="font-semibold text-white mb-4">Generate QR Baru</h2>
+        <div className="bg-surface border border-line rounded-2xl p-6">
+          <h2 className="font-semibold text-ink mb-4">Generate QR Baru</h2>
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
-              <label className="block text-sm text-white/60 mb-1">Nama Event (opsional)</label>
+              <label className="block text-sm text-ink-2 mb-1">Nama Event (opsional)</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="mis. Lokawaya 2026"
-                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 focus:border-brand outline-none text-white"
+                className="w-full px-4 py-3 rounded-lg bg-surface-2 border border-line focus:border-brand outline-none text-ink"
               />
             </div>
             <div>
-              <label className="block text-sm text-white/60 mb-1">Jumlah Koin</label>
+              <label className="block text-sm text-ink-2 mb-1">Jumlah Koin</label>
               <input
                 type="number" min={1}
                 value={points}
                 onChange={(e) => setPoints(e.target.value)}
-                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 focus:border-brand outline-none text-white"
+                className="w-full px-4 py-3 rounded-lg bg-surface-2 border border-line focus:border-brand outline-none text-ink"
                 required
               />
             </div>
-            {createError && <p className="text-red-400 text-sm">{createError}</p>}
+            {createError && <p className="text-bad text-sm">{createError}</p>}
             <button
               type="submit" disabled={creating}
               className="w-full py-3 rounded-lg bg-brand font-semibold text-on-brand disabled:opacity-50"
@@ -136,13 +136,13 @@ export default function QrEventClient() {
           </form>
         </div>
 
-        <div className="bg-surface border border-white/10 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[200px]">
+        <div className="bg-surface border border-line rounded-2xl p-6 flex flex-col items-center justify-center min-h-[200px]">
           {preview ? (
             <>
               <QrImage value={preview.claim_url} />
-              <p className="text-white font-semibold mt-4">{preview.event_name || "Baciraro Event"}</p>
+              <p className="text-ink font-semibold mt-4">{preview.event_name || "Baciraro Event"}</p>
               <p className="text-brand text-2xl font-bold">+{preview.event_points} koin</p>
-              <p className={`text-xs mt-1 ${preview.used ? "text-red-400" : "text-emerald-400"}`}>
+              <p className={`text-xs mt-1 ${preview.used ? "text-bad" : "text-ok"}`}>
                 {preview.used
                   ? `Terpakai${preview.claimed_by ? ` oleh ${preview.claimed_by.name}` : ""}`
                   : "Belum terpakai"}
@@ -150,7 +150,7 @@ export default function QrEventClient() {
               <div className="flex flex-wrap gap-2 mt-3 justify-center items-center">
                 <QrDownload value={preview.claim_url} code={preview.code} />
                 <a href={preview.claim_url} target="_blank"
-                  className="px-3 py-2 rounded-lg bg-white/10 text-sm text-white hover:bg-white/20">
+                  className="px-3 py-2 rounded-lg bg-surface-sunk text-sm text-ink hover:bg-line">
                   Buka
                 </a>
                 <input
@@ -158,19 +158,19 @@ export default function QrEventClient() {
                   value={refreshPoints}
                   onChange={(e) => setRefreshPoints(e.target.value)}
                   placeholder="Poin baru?"
-                  className="w-24 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/55 focus:border-brand outline-none"
+                  className="w-24 px-3 py-2 rounded-lg bg-surface-2 border border-line text-sm text-ink placeholder:text-ink-2 focus:border-brand outline-none"
                 />
                 <button
                   onClick={() => handleRefresh(preview.id)}
                   disabled={refreshingId === preview.id}
-                  className="px-3 py-2 rounded-lg bg-blue-500/15 text-sm text-blue-400 hover:bg-blue-500/25 disabled:opacity-50">
+                  className="px-3 py-2 rounded-lg bg-blue-500/15 text-sm text-info hover:bg-blue-500/25 disabled:opacity-50">
                   {refreshingId === preview.id ? "..." : "Refresh"}
                 </button>
               </div>
-              <p className="text-white/55 text-xs mt-3 text-center break-all">{preview.claim_url}</p>
+              <p className="text-ink-2 text-xs mt-3 text-center break-all">{preview.claim_url}</p>
             </>
           ) : (
-            <p className="text-white/55 text-sm text-center">
+            <p className="text-ink-2 text-sm text-center">
               QR yang baru dibuat akan tampil di sini untuk diprint &amp; dipajang.
             </p>
           )}
@@ -178,25 +178,25 @@ export default function QrEventClient() {
       </div>
 
       <div className="mt-10">
-        <h2 className="font-semibold text-white mb-4">Riwayat QR Event</h2>
+        <h2 className="font-semibold text-ink mb-4">Riwayat QR Event</h2>
         {loading ? (
-          <p className="text-white/55 text-sm">Memuat...</p>
+          <p className="text-ink-2 text-sm">Memuat...</p>
         ) : qrs.length === 0 ? (
-          <p className="text-white/55 text-sm">Belum ada QR event.</p>
+          <p className="text-ink-2 text-sm">Belum ada QR event.</p>
         ) : (
           <div className="grid gap-3">
             {qrs.map((qr) => (
-              <div key={qr.id} className="bg-surface border border-white/10 rounded-xl p-4 flex items-center justify-between gap-4">
+              <div key={qr.id} className="bg-surface border border-line rounded-xl p-4 flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-white font-medium truncate">{qr.event_name || "Baciraro Event"}</p>
+                  <p className="text-ink font-medium truncate">{qr.event_name || "Baciraro Event"}</p>
                   <p className="text-brand font-bold">+{qr.event_points} koin</p>
-                  <p className="text-xs text-white/55 mt-1">
+                  <p className="text-xs text-ink-2 mt-1">
                     {qr.revoked_at ? (
-                      <span className="text-white/55">Dicabut</span>
+                      <span className="text-ink-2">Dicabut</span>
                     ) : qr.used ? (
-                      <span className="text-red-400">Terpakai{qr.claimed_by ? ` oleh ${qr.claimed_by.name}` : ""}</span>
+                      <span className="text-bad">Terpakai{qr.claimed_by ? ` oleh ${qr.claimed_by.name}` : ""}</span>
                     ) : (
-                      <span className="text-emerald-400">Belum terpakai</span>
+                      <span className="text-ok">Belum terpakai</span>
                     )}
                     {" · "}{new Date(qr.created_at).toLocaleString("id-ID")}
                   </p>
@@ -204,12 +204,12 @@ export default function QrEventClient() {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => setPreview(qr)}
-                    className="px-3 py-2 rounded-lg bg-white/10 text-sm text-white hover:bg-white/20">
+                    className="px-3 py-2 rounded-lg bg-surface-sunk text-sm text-ink hover:bg-line">
                     Lihat
                   </button>
                   {!qr.used && !qr.revoked_at && (
                     <button onClick={() => handleDelete(qr.id)}
-                      className="px-3 py-2 rounded-lg bg-red-500/15 text-sm text-red-400 hover:bg-red-500/25">
+                      className="px-3 py-2 rounded-lg bg-red-500/15 text-sm text-bad hover:bg-red-500/25">
                       Cabut
                     </button>
                   )}
@@ -231,7 +231,7 @@ function QrDownload({ value, code }: { value: string; code: string }) {
   }, [value]);
   return (
     <a href={href} download={`qr-${code}.png`}
-      className="px-3 py-2 rounded-lg bg-white/10 text-sm text-white hover:bg-white/20">
+      className="px-3 py-2 rounded-lg bg-surface-sunk text-sm text-ink hover:bg-line">
       Download
     </a>
   );

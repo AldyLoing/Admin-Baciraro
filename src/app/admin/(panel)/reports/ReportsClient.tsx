@@ -127,10 +127,10 @@ export default function ReportsClient({ plByProject, memberDistribution, allTran
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Laporan</h1>
-          <p className="text-white/50 mt-1">Ringkasan keuangan dan analitik Baciraro.</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Laporan</h1>
+          <p className="text-ink-2 mt-1">Ringkasan keuangan dan analitik Baciraro.</p>
         </div>
-        <button onClick={exportXlsx} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line-2 bg-surface-2 text-ink hover:bg-white/10 text-sm font-semibold transition">
+        <button onClick={exportXlsx} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line-2 bg-surface-2 text-ink hover:bg-surface-sunk text-sm font-semibold transition">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           Export XLSX
         </button>
@@ -138,20 +138,20 @@ export default function ReportsClient({ plByProject, memberDistribution, allTran
 
       {/* Date Range */}
       <div className="flex items-center gap-3 mb-6 flex-wrap">
-        <label className="text-sm text-white/50">Dari</label>
-        <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="px-3 py-2 rounded-lg bg-surface border border-white/10 text-sm text-white outline-none focus:border-white/20" />
-        <label className="text-sm text-white/50">Sampai</label>
-        <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="px-3 py-2 rounded-lg bg-surface border border-white/10 text-sm text-white outline-none focus:border-white/20" />
+        <label className="text-sm text-ink-2">Dari</label>
+        <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="px-3 py-2 rounded-lg bg-surface border border-line text-sm text-ink outline-none focus:border-line-2" />
+        <label className="text-sm text-ink-2">Sampai</label>
+        <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="px-3 py-2 rounded-lg bg-surface border border-line text-sm text-ink outline-none focus:border-line-2" />
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-1 mb-6 border-b border-white/10">
+      <div className="flex flex-wrap items-center gap-1 mb-6 border-b border-line">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setActiveTab(t.key)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition ${
-              activeTab === t.key ? "border-brand text-white" : "border-transparent text-white/55 hover:text-white/60"
+              activeTab === t.key ? "border-brand text-ink" : "border-transparent text-ink-2 hover:text-ink"
             }`}
           >
             {t.label}
@@ -162,25 +162,25 @@ export default function ReportsClient({ plByProject, memberDistribution, allTran
       {/* Tab: Ringkasan */}
       {activeTab === "ringkasan" && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div className="bg-surface rounded-xl border border-white/10 p-5">
-            <p className="text-xs font-medium text-white/50 uppercase tracking-wider">Total Pendapatan</p>
-            <p className="text-lg sm:text-2xl font-bold text-blue-400 mt-2">{formatRupiah(filtered.totalIncome)}</p>
+          <div className="bg-surface rounded-xl border border-line p-5">
+            <p className="text-xs font-medium text-ink-2 uppercase tracking-wider">Total Pendapatan</p>
+            <p className="text-lg sm:text-2xl font-bold text-info mt-2">{formatRupiah(filtered.totalIncome)}</p>
           </div>
-          <div className="bg-surface rounded-xl border border-white/10 p-5">
-            <p className="text-xs font-medium text-white/50 uppercase tracking-wider">Total Pengeluaran</p>
-            <p className="text-lg sm:text-2xl font-bold text-red-400 mt-2">{formatRupiah(filtered.totalExpense)}</p>
+          <div className="bg-surface rounded-xl border border-line p-5">
+            <p className="text-xs font-medium text-ink-2 uppercase tracking-wider">Total Pengeluaran</p>
+            <p className="text-lg sm:text-2xl font-bold text-bad mt-2">{formatRupiah(filtered.totalExpense)}</p>
           </div>
-          <div className="bg-surface rounded-xl border border-white/10 p-5">
-            <p className="text-xs font-medium text-white/50 uppercase tracking-wider">Bersih (Income - Expense)</p>
-            <p className={`text-lg sm:text-2xl font-bold mt-2 ${filtered.netProfit >= 0 ? "text-emerald-400" : "text-red-400"}`}>{formatRupiah(filtered.netProfit)}</p>
+          <div className="bg-surface rounded-xl border border-line p-5">
+            <p className="text-xs font-medium text-ink-2 uppercase tracking-wider">Bersih (Income - Expense)</p>
+            <p className={`text-lg sm:text-2xl font-bold mt-2 ${filtered.netProfit >= 0 ? "text-ok" : "text-bad"}`}>{formatRupiah(filtered.netProfit)}</p>
           </div>
-          <div className="bg-surface rounded-xl border border-white/10 p-5">
-            <p className="text-xs font-medium text-white/50 uppercase tracking-wider">Siap Distribusi</p>
-            <p className={`text-lg sm:text-2xl font-bold mt-2 ${filtered.confirmedNet >= 0 ? "text-emerald-400" : "text-red-400"}`}>{formatRupiah(filtered.confirmedNet)}</p>
-            <p className="text-xs text-white/55 mt-1">Payout sudah selesai</p>
+          <div className="bg-surface rounded-xl border border-line p-5">
+            <p className="text-xs font-medium text-ink-2 uppercase tracking-wider">Siap Distribusi</p>
+            <p className={`text-lg sm:text-2xl font-bold mt-2 ${filtered.confirmedNet >= 0 ? "text-ok" : "text-bad"}`}>{formatRupiah(filtered.confirmedNet)}</p>
+            <p className="text-xs text-ink-2 mt-1">Payout sudah selesai</p>
           </div>
-          <div className="bg-surface rounded-xl border border-white/10 p-5">
-            <p className="text-xs font-medium text-white/50 uppercase tracking-wider">Kas Baciraro</p>
+          <div className="bg-surface rounded-xl border border-line p-5">
+            <p className="text-xs font-medium text-ink-2 uppercase tracking-wider">Kas Baciraro</p>
             <p className="text-lg sm:text-2xl font-bold text-brand-ink mt-2">{formatRupiah(filtered.totalKas)}</p>
           </div>
         </div>
@@ -188,11 +188,11 @@ export default function ReportsClient({ plByProject, memberDistribution, allTran
 
       {/* Tab: P&L */}
       {activeTab === "pl" && (
-        <div className="bg-surface rounded-xl border border-white/10 overflow-hidden mb-6">
+        <div className="bg-surface rounded-xl border border-line overflow-hidden mb-6">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                <tr className="text-left text-xs text-ink-2 border-b border-line">
                   <th className="px-4 py-3 font-medium">Project</th>
                   <th className="px-4 py-3 font-medium">Client</th>
                   <th className="px-4 py-3 font-medium">Status</th>
@@ -205,44 +205,44 @@ export default function ReportsClient({ plByProject, memberDistribution, allTran
               </thead>
               <tbody>
                 {filtered.pl.length === 0 ? (
-                  <tr><td colSpan={8} className="px-4 py-8 text-center text-white/55">Tidak ada data</td></tr>
+                  <tr><td colSpan={8} className="px-4 py-8 text-center text-ink-2">Tidak ada data</td></tr>
                 ) : (
                   filtered.pl.map((p) => {
                     const projectPayouts = allPayouts.filter((po) => po.project_id === p.id);
                     const hasPaidPayout = projectPayouts.some((po) => po.status === "paid");
                     const allPaid = projectPayouts.length > 0 && projectPayouts.every((po) => po.status === "paid");
                     return (
-                      <tr key={p.id} className="border-b border-white/5 hover:bg-white/5">
-                        <td className="px-4 py-3 text-white font-medium">{p.name}</td>
-                        <td className="px-4 py-3 text-white/60">{p.client_name || "-"}</td>
+                      <tr key={p.id} className="border-b border-line-soft hover:bg-surface-2">
+                        <td className="px-4 py-3 text-ink font-medium">{p.name}</td>
+                        <td className="px-4 py-3 text-ink-2">{p.client_name || "-"}</td>
                         <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${p.status === "paid" ? "bg-green-600 text-white" : p.status === "completed" ? "bg-emerald-500/10 text-emerald-400" : "bg-blue-500/10 text-blue-400"}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${p.status === "paid" ? "bg-green-600 text-white" : p.status === "completed" ? "bg-emerald-500/10 text-ok" : "bg-blue-500/10 text-info"}`}>
                             {p.status === "paid" ? "Lunas" : p.status === "completed" ? "Selesai" : "Aktif"}
                           </span>
                         </td>
                         <td className="px-4 py-3">
                           {allPaid ? (
-                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400">Dibayar</span>
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-ok">Dibayar</span>
                           ) : hasPaidPayout || projectPayouts.length > 0 ? (
-                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400">Proses</span>
+                            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-warn">Proses</span>
                           ) : (
-                            <span className="text-white/55">-</span>
+                            <span className="text-ink-2">-</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-right text-blue-400">{formatRupiah(p.income)}</td>
-                        <td className="px-4 py-3 text-right text-red-400">{formatRupiah(p.expense)}</td>
+                        <td className="px-4 py-3 text-right text-info">{formatRupiah(p.income)}</td>
+                        <td className="px-4 py-3 text-right text-bad">{formatRupiah(p.expense)}</td>
                         <td className="px-4 py-3 text-right">
                           {allPaid ? (
-                            <span className={`font-semibold ${p.net >= 0 ? "text-emerald-400" : "text-red-400"}`}>{formatRupiah(p.net)}</span>
+                            <span className={`font-semibold ${p.net >= 0 ? "text-ok" : "text-bad"}`}>{formatRupiah(p.net)}</span>
                           ) : (
-                            <span className="text-amber-400 text-xs font-medium">Proses</span>
+                            <span className="text-warn text-xs font-medium">Proses</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {allPaid ? (
-                            <span className={`font-semibold ${p.distribusi >= 0 ? "text-emerald-400" : "text-red-400"}`}>{formatRupiah(p.distribusi)}</span>
+                            <span className={`font-semibold ${p.distribusi >= 0 ? "text-ok" : "text-bad"}`}>{formatRupiah(p.distribusi)}</span>
                           ) : (
-                            <span className="text-amber-400 text-xs font-medium">Proses</span>
+                            <span className="text-warn text-xs font-medium">Proses</span>
                           )}
                         </td>
                       </tr>
@@ -257,16 +257,16 @@ export default function ReportsClient({ plByProject, memberDistribution, allTran
 
       {/* Tab: Trend */}
       {activeTab === "trend" && (
-        <div className="bg-surface rounded-xl border border-white/10 p-6 mb-6">
-          <h3 className="text-sm font-semibold text-white/70 mb-4">Trend Pendapatan vs Pengeluaran</h3>
+        <div className="bg-surface rounded-xl border border-line p-6 mb-6">
+          <h3 className="text-sm font-semibold text-ink-2 mb-4">Trend Pendapatan vs Pengeluaran</h3>
           <ReportsCharts type="trend" data={filtered.monthly} />
         </div>
       )}
 
       {/* Tab: Distribusi */}
       {activeTab === "distribusi" && (
-        <div className="bg-surface rounded-xl border border-white/10 p-6 mb-6">
-          <h3 className="text-sm font-semibold text-white/70 mb-4">Total Payout per Member</h3>
+        <div className="bg-surface rounded-xl border border-line p-6 mb-6">
+          <h3 className="text-sm font-semibold text-ink-2 mb-4">Total Payout per Member</h3>
           <ReportsCharts type="distribution" data={memberDistribution} />
         </div>
       )}

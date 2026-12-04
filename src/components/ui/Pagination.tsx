@@ -29,20 +29,20 @@ export default function Pagination({ page, totalItems, perPage, onPageChange }: 
 
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 px-1">
-      <p className="text-xs text-white/55">
+      <p className="text-xs text-ink-2">
         Menampilkan {start}–{end} dari {totalItems}
       </p>
       <div className="flex items-center gap-1">
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 text-white/60 hover:bg-white/5 transition disabled:opacity-30 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-line text-ink-2 hover:bg-surface-2 transition disabled:opacity-30 disabled:cursor-not-allowed"
         >
           ← Prev
         </button>
         {pages.map((p, i) =>
           p === "..." ? (
-            <span key={`dots-${i}`} className="px-2 py-1.5 text-xs text-white/55">
+            <span key={`dots-${i}`} className="px-2 py-1.5 text-xs text-ink-2">
               ...
             </span>
           ) : (
@@ -52,7 +52,7 @@ export default function Pagination({ page, totalItems, perPage, onPageChange }: 
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                 p === page
                   ? "bg-brand text-on-brand"
-                  : "border border-white/10 text-white/60 hover:bg-white/5"
+                  : "border border-line text-ink-2 hover:bg-surface-2"
               }`}
             >
               {p}
@@ -62,7 +62,7 @@ export default function Pagination({ page, totalItems, perPage, onPageChange }: 
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 text-white/60 hover:bg-white/5 transition disabled:opacity-30 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 rounded-lg text-xs font-medium border border-line text-ink-2 hover:bg-surface-2 transition disabled:opacity-30 disabled:cursor-not-allowed"
         >
           Next →
         </button>

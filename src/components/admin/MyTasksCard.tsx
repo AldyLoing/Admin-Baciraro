@@ -44,7 +44,7 @@ function dueInfo(due: string | null, today: string | null, tomorrow: string | nu
 
 const dueClass: Record<Tone, string> = {
   late: "text-bad",
-  today: "bg-[#2b220c] text-warn px-2 py-0.5 rounded-full",
+  today: "bg-warn-soft text-warn px-2 py-0.5 rounded-full",
   soon: "text-ink-2",
   normal: "text-ink-3",
 };
@@ -203,7 +203,7 @@ export default function MyTasksCard({ groups }: { groups: MyTaskGroup[] }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}
-              className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.08]"
+              className="h-2 flex-1 overflow-hidden rounded-full bg-line-soft"
             >
               <div className="h-full rounded-full bg-brand transition-all duration-300" style={{ width: `${pct}%` }} />
             </div>
@@ -224,7 +224,7 @@ export default function MyTasksCard({ groups }: { groups: MyTaskGroup[] }) {
           {view.map(({ g, done: gd, total: gt, shown, hidden }) => {
             const all = gd === gt;
             return (
-              <div key={g.projectId} className="rounded-xl border border-line bg-[#17171a] px-2.5 pb-2 pt-3">
+              <div key={g.projectId} className="rounded-xl border border-line bg-surface-2 px-2.5 pb-2 pt-3">
                 <div className="flex items-center gap-2.5 px-2">
                   <Link
                     href={`/admin/projects/${g.projectId}`}
@@ -237,7 +237,7 @@ export default function MyTasksCard({ groups }: { groups: MyTaskGroup[] }) {
                     {gd} / {gt}
                   </span>
                 </div>
-                <div className="mx-2 mb-1 mt-2 h-1 overflow-hidden rounded-full bg-white/[0.08]">
+                <div className="mx-2 mb-1 mt-2 h-1 overflow-hidden rounded-full bg-line-soft">
                   <div
                     className={cn("h-full rounded-full transition-all duration-300", all ? "bg-ok" : "bg-brand")}
                     style={{ width: `${gt ? (gd / gt) * 100 : 0}%` }}
@@ -251,7 +251,7 @@ export default function MyTasksCard({ groups }: { groups: MyTaskGroup[] }) {
                       <li key={t.id}>
                         <label
                           className={cn(
-                            "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 hover:bg-white/[0.04]",
+                            "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-1 hover:bg-surface-2",
                             busy.has(t.id) && "opacity-60"
                           )}
                         >
@@ -261,7 +261,7 @@ export default function MyTasksCard({ groups }: { groups: MyTaskGroup[] }) {
                               checked={checked}
                               disabled={busy.has(t.id)}
                               onChange={(e) => change(t, g.projectId, e.target.checked)}
-                              className="peer absolute inset-0 h-5 w-5 cursor-pointer appearance-none rounded-md border-2 border-[#52525b] bg-field transition checked:border-brand checked:bg-brand hover:border-brand-ink"
+                              className="peer absolute inset-0 h-5 w-5 cursor-pointer appearance-none rounded-md border-2 border-line-2 bg-field transition checked:border-brand checked:bg-brand hover:border-brand-ink"
                             />
                             <Icon
                               name="check"
@@ -304,7 +304,7 @@ export default function MyTasksCard({ groups }: { groups: MyTaskGroup[] }) {
       {last && lastTask && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-[10px] border border-[#1c4a2e] bg-[#0f2a1a] px-3.5 py-2.5 text-sm"
+          className="flex items-center gap-2.5 rounded-[10px] border border-ok/30 bg-ok-soft px-3.5 py-2.5 text-sm"
         >
           <span className="flex text-ok">
             <Icon name="check" className="h-[18px] w-[18px]" strokeWidth={2} />

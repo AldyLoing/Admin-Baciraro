@@ -157,12 +157,12 @@ const reasonLabel: Record<string, string> = {
 };
 
 const reasonColor: Record<string, string> = {
-  stok_awal: "bg-blue-500/10 text-blue-400",
-  penyesuaian: "bg-amber-500/10 text-amber-400",
-  terjual: "bg-emerald-500/10 text-emerald-400",
-  gratis: "bg-purple-500/10 text-purple-400",
-  rusak: "bg-red-500/10 text-red-400",
-  hilang: "bg-red-500/10 text-red-400",
+  stok_awal: "bg-blue-500/10 text-info",
+  penyesuaian: "bg-amber-500/10 text-warn",
+  terjual: "bg-emerald-500/10 text-ok",
+  gratis: "bg-purple-500/10 text-violet",
+  rusak: "bg-red-500/10 text-bad",
+  hilang: "bg-red-500/10 text-bad",
   titip: "bg-sky-500/10 text-sky-400",
   retur_titip: "bg-teal-500/10 text-teal-400",
 };
@@ -174,9 +174,9 @@ const eventTypeLabel: Record<ConsignmentEvent["type"], string> = {
 };
 
 const eventTypeColor: Record<ConsignmentEvent["type"], string> = {
-  terjual: "bg-emerald-500/10 text-emerald-400",
+  terjual: "bg-emerald-500/10 text-ok",
   retur: "bg-teal-500/10 text-teal-400",
-  susut: "bg-red-500/10 text-red-400",
+  susut: "bg-red-500/10 text-bad",
 };
 
 const payoutStatusLabel: Record<string, string> = {
@@ -186,10 +186,10 @@ const payoutStatusLabel: Record<string, string> = {
   cancelled: "Dibatalkan",
 };
 const payoutStatusColor: Record<string, string> = {
-  pending: "bg-amber-500/10 text-amber-400",
-  processing: "bg-blue-500/10 text-blue-400",
-  paid: "bg-emerald-500/10 text-emerald-400",
-  cancelled: "bg-red-500/10 text-red-400",
+  pending: "bg-amber-500/10 text-warn",
+  processing: "bg-blue-500/10 text-info",
+  paid: "bg-emerald-500/10 text-ok",
+  cancelled: "bg-red-500/10 text-bad",
 };
 
 /** Σ qty per jenis pelaporan + sisa yang masih dititipkan pada satu barang. */
@@ -207,14 +207,14 @@ function itemSums(item: ConsignmentItem) {
 }
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand outline-none transition";
 const selectCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink focus:border-brand outline-none transition";
 const primaryBtn =
   "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-brand text-on-brand text-sm font-semibold hover:opacity-90 transition";
 const ghostBtn =
-  "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/10 text-white/70 text-sm font-medium hover:bg-white/5 transition";
-const labelCls = "block text-sm font-medium text-white/70 mb-1";
+  "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-line text-ink-2 text-sm font-medium hover:bg-surface-2 transition";
+const labelCls = "block text-sm font-medium text-ink-2 mb-1";
 
 const emptyProductForm = {
   sku: "",
@@ -1338,8 +1338,8 @@ export default function InventoriClient({
     <>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Inventori Barang</h1>
-          <p className="text-white/50 mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Inventori Barang</h1>
+          <p className="text-ink-2 mt-1">
             Ganci, asbak, coaster, bahan baku, dll. — stok masuk/keluar, penjualan, kas &amp; jurnal otomatis.
           </p>
         </div>
@@ -1402,7 +1402,7 @@ export default function InventoriClient({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 mb-6 bg-surface border border-white/10 rounded-xl p-1.5 w-fit">
+      <div className="flex flex-wrap gap-1 mb-6 bg-surface border border-line rounded-xl p-1.5 w-fit">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -1417,15 +1417,15 @@ export default function InventoriClient({
             className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
               tab === t.key
                 ? "bg-brand text-on-brand"
-                : "text-white/50 hover:text-white hover:bg-white/5"
+                : "text-ink-2 hover:text-ink hover:bg-surface-2"
             }`}
           >
             {t.label}
             {t.key === "barang" && lowStockBarang.length > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs">{lowStockBarang.length}</span>
+              <span className="ml-2 px-1.5 py-0.5 rounded-full bg-red-500/20 text-bad text-xs">{lowStockBarang.length}</span>
             )}
             {t.key === "bahan" && lowStockBahan.length > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-400 text-xs">{lowStockBahan.length}</span>
+              <span className="ml-2 px-1.5 py-0.5 rounded-full bg-red-500/20 text-bad text-xs">{lowStockBahan.length}</span>
             )}
             {t.key === "titipan" && titipanSummary.notaAktif > 0 && (
               <span className="ml-2 px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-400 text-xs">{titipanSummary.notaAktif}</span>
@@ -1435,10 +1435,10 @@ export default function InventoriClient({
       </div>
 
       {error && (
-        <div className="mb-6 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
+        <div className="mb-6 text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
       )}
       {success && (
-        <div className="mb-6 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">
+        <div className="mb-6 text-sm text-ok bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">
           {success}
         </div>
       )}
@@ -1447,8 +1447,8 @@ export default function InventoriClient({
       {(tab === "barang" || tab === "bahan") && (
         <>
           {showProductForm && isAdmin && (
-            <form onSubmit={saveProduct} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
-              <h2 className="font-semibold text-white">
+            <form onSubmit={saveProduct} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
+              <h2 className="font-semibold text-ink">
                 {editingProduct
                   ? productForm.is_raw_material
                     ? "Ubah Bahan Baku"
@@ -1554,7 +1554,7 @@ export default function InventoriClient({
                   />
                 </div>
                 {editingProduct && (
-                  <label className="flex items-center gap-2 text-sm text-white/70">
+                  <label className="flex items-center gap-2 text-sm text-ink-2">
                     <input
                       type="checkbox"
                       checked={productForm.is_active}
@@ -1569,7 +1569,7 @@ export default function InventoriClient({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
                 >
                   {saving && (
                     <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -1588,7 +1588,7 @@ export default function InventoriClient({
                 <button
                   type="button"
                   onClick={() => setShowProductForm(false)}
-                  className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+                  className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
                 >
                   Batal
                 </button>
@@ -1607,10 +1607,10 @@ export default function InventoriClient({
                 </div>
               </div>
 
-              <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+              <div className="bg-surface rounded-xl border border-line overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                    <tr className="text-left text-xs text-ink-2 border-b border-line">
                       <th className="px-4 py-3 font-medium">SKU</th>
                       <th className="px-4 py-3 font-medium">Barang</th>
                       <th className="px-4 py-3 font-medium">Kategori</th>
@@ -1623,29 +1623,29 @@ export default function InventoriClient({
                   </thead>
                   <tbody>
                     {filteredProducts.map((p) => (
-                      <tr key={p.id} className="border-b border-white/5 hover:bg-white/5">
-                        <td className="px-4 py-3 font-mono text-white/60">{p.sku ?? "-"}</td>
-                        <td className="px-4 py-3 font-medium text-white">
+                      <tr key={p.id} className="border-b border-line-soft hover:bg-surface-2">
+                        <td className="px-4 py-3 font-mono text-ink-2">{p.sku ?? "-"}</td>
+                        <td className="px-4 py-3 font-medium text-ink">
                           {p.name}
-                          {p.unit && <span className="text-white/55 font-normal"> / {p.unit}</span>}
+                          {p.unit && <span className="text-ink-2 font-normal"> / {p.unit}</span>}
                         </td>
-                        <td className="px-4 py-3 text-white/60">{p.category || "-"}</td>
-                        <td className="px-4 py-3 text-right text-white/70">{formatRupiah(p.harga_modal)}</td>
-                        <td className="px-4 py-3 text-right text-white/70">{formatRupiah(p.harga_jual)}</td>
+                        <td className="px-4 py-3 text-ink-2">{p.category || "-"}</td>
+                        <td className="px-4 py-3 text-right text-ink-2">{formatRupiah(p.harga_modal)}</td>
+                        <td className="px-4 py-3 text-right text-ink-2">{formatRupiah(p.harga_jual)}</td>
                         <td className="px-4 py-3 text-right">
                           <span
                             className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                              p.is_active && p.stok <= p.stok_min ? "bg-red-500/10 text-red-400" : "bg-white/10 text-white/80"
+                              p.is_active && p.stok <= p.stok_min ? "bg-red-500/10 text-bad" : "bg-surface-sunk text-ink"
                             }`}
                           >
                             {formatNumber(p.stok)}
                           </span>
-                          {p.is_active && p.stok <= p.stok_min && <span className="ml-1.5 text-xs text-red-400">menipis</span>}
+                          {p.is_active && p.stok <= p.stok_min && <span className="ml-1.5 text-xs text-bad">menipis</span>}
                         </td>
                         <td className="px-4 py-3">
                           <span
                             className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                              p.is_active ? "bg-emerald-500/10 text-emerald-400" : "bg-white/10 text-white/55"
+                              p.is_active ? "bg-emerald-500/10 text-ok" : "bg-surface-sunk text-ink-2"
                             }`}
                           >
                             {p.is_active ? "Aktif" : "Nonaktif"}
@@ -1657,7 +1657,7 @@ export default function InventoriClient({
                               setTab("mutasi");
                               openHistory(p);
                             }}
-                            className="p-1.5 text-white/55 hover:text-blue-400 transition"
+                            className="p-1.5 text-ink-2 hover:text-info transition"
                             aria-label="Riwayat"
                             title="Riwayat barang"
                           >
@@ -1669,7 +1669,7 @@ export default function InventoriClient({
                             <>
                               <button
                                 onClick={() => openEditProduct(p)}
-                                className="p-1.5 text-white/55 hover:text-brand-ink transition"
+                                className="p-1.5 text-ink-2 hover:text-brand-ink transition"
                                 aria-label="Ubah"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1683,7 +1683,7 @@ export default function InventoriClient({
                               </button>
                               <button
                                 onClick={() => removeProduct(p.id)}
-                                className="p-1.5 text-white/55 hover:text-red-400 transition"
+                                className="p-1.5 text-ink-2 hover:text-bad transition"
                                 aria-label="Nonaktifkan barang"
                                 title="Nonaktifkan barang"
                               >
@@ -1704,7 +1704,7 @@ export default function InventoriClient({
                   </tbody>
                 </table>
                 {filteredProducts.length === 0 && (
-                  <div className="p-16 text-center text-white/55">
+                  <div className="p-16 text-center text-ink-2">
                     <p className="text-lg font-medium mb-1">Belum ada barang</p>
                     <p className="text-sm">Tambahkan ganci, asbak, coaster, dan merch lainnya.</p>
                   </div>
@@ -1724,10 +1724,10 @@ export default function InventoriClient({
                 />
               </div>
 
-              <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+              <div className="bg-surface rounded-xl border border-line overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                    <tr className="text-left text-xs text-ink-2 border-b border-line">
                       <th className="px-4 py-3 font-medium">SKU</th>
                       <th className="px-4 py-3 font-medium">Bahan</th>
                       <th className="px-4 py-3 font-medium">Kategori</th>
@@ -1739,28 +1739,28 @@ export default function InventoriClient({
                   </thead>
                   <tbody>
                     {filteredBahan.map((p) => (
-                      <tr key={p.id} className="border-b border-white/5 hover:bg-white/5">
-                        <td className="px-4 py-3 font-mono text-white/60">{p.sku ?? "-"}</td>
-                        <td className="px-4 py-3 font-medium text-white">
+                      <tr key={p.id} className="border-b border-line-soft hover:bg-surface-2">
+                        <td className="px-4 py-3 font-mono text-ink-2">{p.sku ?? "-"}</td>
+                        <td className="px-4 py-3 font-medium text-ink">
                           {p.name}
-                          {p.unit && <span className="text-white/55 font-normal"> / {p.unit}</span>}
+                          {p.unit && <span className="text-ink-2 font-normal"> / {p.unit}</span>}
                         </td>
-                        <td className="px-4 py-3 text-white/60">{p.category || "-"}</td>
-                        <td className="px-4 py-3 text-right text-white/70">{formatRupiah(p.harga_modal)}</td>
+                        <td className="px-4 py-3 text-ink-2">{p.category || "-"}</td>
+                        <td className="px-4 py-3 text-right text-ink-2">{formatRupiah(p.harga_modal)}</td>
                         <td className="px-4 py-3 text-right">
                           <span
                             className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                              p.is_active && p.stok <= p.stok_min ? "bg-red-500/10 text-red-400" : "bg-white/10 text-white/80"
+                              p.is_active && p.stok <= p.stok_min ? "bg-red-500/10 text-bad" : "bg-surface-sunk text-ink"
                             }`}
                           >
                             {formatNumber(p.stok)}
                           </span>
-                          {p.is_active && p.stok <= p.stok_min && <span className="ml-1.5 text-xs text-red-400">menipis</span>}
+                          {p.is_active && p.stok <= p.stok_min && <span className="ml-1.5 text-xs text-bad">menipis</span>}
                         </td>
                         <td className="px-4 py-3">
                           <span
                             className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                              p.is_active ? "bg-emerald-500/10 text-emerald-400" : "bg-white/10 text-white/55"
+                              p.is_active ? "bg-emerald-500/10 text-ok" : "bg-surface-sunk text-ink-2"
                             }`}
                           >
                             {p.is_active ? "Aktif" : "Nonaktif"}
@@ -1772,7 +1772,7 @@ export default function InventoriClient({
                               setTab("mutasi");
                               openHistory(p);
                             }}
-                            className="p-1.5 text-white/55 hover:text-blue-400 transition"
+                            className="p-1.5 text-ink-2 hover:text-info transition"
                             aria-label="Riwayat"
                             title="Riwayat bahan"
                           >
@@ -1784,7 +1784,7 @@ export default function InventoriClient({
                             <>
                               <button
                                 onClick={() => openEditProduct(p)}
-                                className="p-1.5 text-white/55 hover:text-brand-ink transition"
+                                className="p-1.5 text-ink-2 hover:text-brand-ink transition"
                                 aria-label="Ubah"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1798,7 +1798,7 @@ export default function InventoriClient({
                               </button>
                               <button
                                 onClick={() => removeProduct(p.id)}
-                                className="p-1.5 text-white/55 hover:text-red-400 transition"
+                                className="p-1.5 text-ink-2 hover:text-bad transition"
                                 aria-label="Nonaktifkan bahan"
                                 title="Nonaktifkan bahan"
                               >
@@ -1819,7 +1819,7 @@ export default function InventoriClient({
                   </tbody>
                 </table>
                 {filteredBahan.length === 0 && (
-                  <div className="p-16 text-center text-white/55">
+                  <div className="p-16 text-center text-ink-2">
                     <p className="text-lg font-medium mb-1">Belum ada bahan baku</p>
                     <p className="text-sm">Catat bahan seperti lem, tinta, resin, kain, dll.</p>
                   </div>
@@ -1834,14 +1834,14 @@ export default function InventoriClient({
       {tab === "mutasi" && (
         <>
           {showMovementForm && isAdmin && (
-            <form onSubmit={saveMovement} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
+            <form onSubmit={saveMovement} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-white">
+                <h2 className="font-semibold text-ink">
                   {movementForm.type === "in" ? "Barang Masuk" : "Barang Keluar"}
                 </h2>
                 <span
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                    movementForm.type === "in" ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"
+                    movementForm.type === "in" ? "bg-emerald-500/10 text-ok" : "bg-red-500/10 text-bad"
                   }`}
                 >
                   {movementForm.type === "in" ? "STOK + (MASUK)" : "STOK − (KELUAR)"}
@@ -1922,14 +1922,14 @@ export default function InventoriClient({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60"
+                  className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60"
                 >
                   {saving ? "Menyimpan..." : "Simpan Mutasi"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowMovementForm(false)}
-                  className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+                  className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
                 >
                   Batal
                 </button>
@@ -1959,10 +1959,10 @@ export default function InventoriClient({
             </div>
           </div>
 
-          <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+          <div className="bg-surface rounded-xl border border-line overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                <tr className="text-left text-xs text-ink-2 border-b border-line">
                   <th className="px-4 py-3 font-medium">Tanggal</th>
                   <th className="px-4 py-3 font-medium">Barang</th>
                   <th className="px-4 py-3 font-medium">Jenis</th>
@@ -1976,45 +1976,45 @@ export default function InventoriClient({
               </thead>
               <tbody>
                 {filteredMovements.map((m) => (
-                  <tr key={m.id} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="px-4 py-3 text-white/60 whitespace-nowrap">{formatDateTime(m.created_at)}</td>
-                    <td className="px-4 py-3 font-medium text-white">
+                  <tr key={m.id} className="border-b border-line-soft hover:bg-surface-2">
+                    <td className="px-4 py-3 text-ink-2 whitespace-nowrap">{formatDateTime(m.created_at)}</td>
+                    <td className="px-4 py-3 font-medium text-ink">
                       {m.product_name}
-                      <span className="text-white/55 font-normal"> ({m.product_sku ?? "-"})</span>
+                      <span className="text-ink-2 font-normal"> ({m.product_sku ?? "-"})</span>
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                          m.type === "in" ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-400"
+                          m.type === "in" ? "bg-emerald-500/10 text-ok" : "bg-red-500/10 text-bad"
                         }`}
                       >
                         {m.type === "in" ? "MASUK" : "KELUAR"}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${reasonColor[m.reason] ?? "bg-white/10 text-white/60"}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${reasonColor[m.reason] ?? "bg-surface-sunk text-ink-2"}`}>
                         {reasonLabel[m.reason] ?? m.reason}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-white">
+                    <td className="px-4 py-3 text-right font-semibold text-ink">
                       {m.type === "in" ? "+" : "−"}
                       {formatNumber(m.qty)}
                     </td>
-                    <td className="px-4 py-3 text-right text-white/60">{formatRupiah(m.qty * m.harga_modal)}</td>
-                    <td className="px-4 py-3 text-white/70">
-                      {m.recipient && <span className="text-white">{m.recipient}</span>}
-                      {m.recipient && m.note && <span className="text-white/55"> — </span>}
+                    <td className="px-4 py-3 text-right text-ink-2">{formatRupiah(m.qty * m.harga_modal)}</td>
+                    <td className="px-4 py-3 text-ink-2">
+                      {m.recipient && <span className="text-ink">{m.recipient}</span>}
+                      {m.recipient && m.note && <span className="text-ink-2"> — </span>}
                       {m.note}
-                      {!m.recipient && !m.note && <span className="text-white/55">-</span>}
-                      {m.sale_id && <span className="ml-1.5 text-xs text-white/55">(penjualan)</span>}
-                      {m.consignment_id && <span className="ml-1.5 text-xs text-white/55">(titipan)</span>}
+                      {!m.recipient && !m.note && <span className="text-ink-2">-</span>}
+                      {m.sale_id && <span className="ml-1.5 text-xs text-ink-2">(penjualan)</span>}
+                      {m.consignment_id && <span className="ml-1.5 text-xs text-ink-2">(titipan)</span>}
                     </td>
-                    <td className="px-4 py-3 font-mono text-white/50 text-xs">{m.reference || "-"}</td>
+                    <td className="px-4 py-3 font-mono text-ink-2 text-xs">{m.reference || "-"}</td>
                     <td className="px-4 py-3 text-right">
                       {isAdmin && !m.sale_id && !m.consignment_id && (
                         <button
                           onClick={() => removeMovement(m.id)}
-                          className="p-1.5 text-white/55 hover:text-red-400 transition"
+                          className="p-1.5 text-ink-2 hover:text-bad transition"
                           aria-label="Koreksi mutasi"
                           title="Koreksi mutasi (stok dikembalikan)"
                         >
@@ -2034,7 +2034,7 @@ export default function InventoriClient({
               </tbody>
             </table>
             {filteredMovements.length === 0 && (
-              <div className="p-16 text-center text-white/55">
+              <div className="p-16 text-center text-ink-2">
                 <p className="text-lg font-medium mb-1">Belum ada mutasi stok</p>
                 <p className="text-sm">Catat barang masuk (opname) atau barang keluar (terjual / gratis / rusak).</p>
               </div>
@@ -2047,8 +2047,8 @@ export default function InventoriClient({
       {tab === "penjualan" && (
         <>
           {showSaleForm && isAdmin && (
-            <form onSubmit={saveSale} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
-              <h2 className="font-semibold text-white">Catat Penjualan</h2>
+            <form onSubmit={saveSale} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
+              <h2 className="font-semibold text-ink">Catat Penjualan</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className={labelCls}>Tanggal *</label>
@@ -2075,7 +2075,7 @@ export default function InventoriClient({
               </div>
 
               <div className="space-y-3">
-                <div className="hidden sm:grid grid-cols-12 gap-2 text-xs text-white/50 font-medium">
+                <div className="hidden sm:grid grid-cols-12 gap-2 text-xs text-ink-2 font-medium">
                   <div className="col-span-2 sm:col-span-5">Barang</div>
                   <div className="col-span-1 sm:col-span-2">Jumlah</div>
                   <div className="col-span-1 sm:col-span-3">Harga Jual</div>
@@ -2120,11 +2120,11 @@ export default function InventoriClient({
                         />
                       </div>
                       <div className="col-span-2 flex items-center justify-end gap-1">
-                        <span className="text-white/80 text-sm">{formatRupiah(subtotal)}</span>
+                        <span className="text-ink text-sm">{formatRupiah(subtotal)}</span>
                         <button
                           type="button"
                           onClick={() => setSaleItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev))}
-                          className="p-1 text-white/55 hover:text-red-400 transition"
+                          className="p-1 text-ink-2 hover:text-bad transition"
                           aria-label="Hapus baris"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2133,7 +2133,7 @@ export default function InventoriClient({
                         </button>
                       </div>
                       {overStock && (
-                        <div className="col-span-2 sm:col-span-12 text-xs text-red-400 -mt-1">
+                        <div className="col-span-2 sm:col-span-12 text-xs text-bad -mt-1">
                           Stok {p?.name} tidak cukup (sisa {p?.stok} {p?.unit}).
                         </div>
                       )}
@@ -2145,10 +2145,10 @@ export default function InventoriClient({
                 </button>
               </div>
 
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t border-white/10 pt-4">
-                <div className="text-white/60 text-sm">
-                  Total: <span className="text-white text-lg font-bold">{formatRupiah(saleTotal)}</span>
-                  <span className="block text-xs text-white/55 mt-0.5">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t border-line pt-4">
+                <div className="text-ink-2 text-sm">
+                  Total: <span className="text-ink text-lg font-bold">{formatRupiah(saleTotal)}</span>
+                  <span className="block text-xs text-ink-2 mt-0.5">
                     Saat disimpan: stok berkurang + baris kas (INV) + jurnal pendapatan &amp; HPP otomatis.
                   </span>
                 </div>
@@ -2156,7 +2156,7 @@ export default function InventoriClient({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
                   >
                     {saving && (
                       <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -2169,7 +2169,7 @@ export default function InventoriClient({
                   <button
                     type="button"
                     onClick={() => setShowSaleForm(false)}
-                    className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+                    className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
                   >
                     Batal
                   </button>
@@ -2182,14 +2182,14 @@ export default function InventoriClient({
             <div className="bg-surface rounded-xl border border-brand/30 p-6 mb-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-semibold text-white">Bagi Hasil Penjualan</h2>
-                  <p className="text-sm text-white/50 mt-0.5">
+                  <h2 className="font-semibold text-ink">Bagi Hasil Penjualan</h2>
+                  <p className="text-sm text-ink-2 mt-0.5">
                     <span className="font-mono text-brand-ink">{shareSale.reference}</span>
                     {" · "}omzet {formatRupiah(shareSale.total)}
                     {shareSale.recipient ? ` · ke ${shareSale.recipient}` : ""}
                   </p>
                 </div>
-                <button type="button" onClick={closeShareForm} className="p-1.5 text-white/55 hover:text-white transition" aria-label="Tutup">
+                <button type="button" onClick={closeShareForm} className="p-1.5 text-ink-2 hover:text-ink transition" aria-label="Tutup">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -2205,16 +2205,16 @@ export default function InventoriClient({
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-medium text-white/70">Anggota Penerima</label>
+                  <label className="text-sm font-medium text-ink-2">Anggota Penerima</label>
                 </div>
 
                 {shareMembers.length > 0 && (
                   <div className="space-y-2 mb-3">
                     {shareMembers.map((fm) => (
-                      <div key={fm.key} className="flex flex-col gap-2 bg-white/5 rounded-lg px-3 py-2">
+                      <div key={fm.key} className="flex flex-col gap-2 bg-surface-2 rounded-lg px-3 py-2">
                         <div className="flex items-center gap-3">
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-white">{fm.member_name}</p>
+                            <p className="text-sm font-medium text-ink">{fm.member_name}</p>
                           </div>
                           <div className="flex items-center gap-2">
                             <input
@@ -2224,14 +2224,14 @@ export default function InventoriClient({
                               step="0.01"
                               value={fm.contribution_percent}
                               onChange={(e) => updateShareMemberPercent(fm.key, Number(e.target.value))}
-                              className="w-24 px-3 py-2 rounded-lg border border-white/10 bg-field text-white text-right focus:border-brand outline-none transition"
+                              className="w-24 px-3 py-2 rounded-lg border border-line bg-field text-ink text-right focus:border-brand outline-none transition"
                             />
-                            <span className="text-white/50 text-sm">%</span>
+                            <span className="text-ink-2 text-sm">%</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeShareMember(fm.key)}
-                            className="p-1.5 text-white/55 hover:text-red-400 transition"
+                            className="p-1.5 text-ink-2 hover:text-bad transition"
                             aria-label="Hapus"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2244,7 +2244,7 @@ export default function InventoriClient({
                           value={fm.tugas}
                           onChange={(e) => updateShareMemberTugas(fm.key, e.target.value)}
                           placeholder="Tugas / peran (opsional)..."
-                          className="w-full px-3 py-2 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand outline-none transition"
+                          className="w-full px-3 py-2 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand outline-none transition"
                         />
                       </div>
                     ))}
@@ -2280,33 +2280,33 @@ export default function InventoriClient({
               </div>
 
               {sharePreview && shareMembers.length > 0 && (
-                <div className="bg-white/5 rounded-xl p-4">
-                  <p className="text-sm font-semibold text-white mb-2">Ringkasan</p>
+                <div className="bg-surface-2 rounded-xl p-4">
+                  <p className="text-sm font-semibold text-ink mb-2">Ringkasan</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     <div>
-                      <p className="text-xs text-white/50">Total Penjualan</p>
-                      <p className="font-semibold text-white">{formatRupiah(sharePreview.total)}</p>
+                      <p className="text-xs text-ink-2">Total Penjualan</p>
+                      <p className="font-semibold text-ink">{formatRupiah(sharePreview.total)}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-white/50">Fee Baciraro ({KAS_PERCENT}%)</p>
+                      <p className="text-xs text-ink-2">Fee Baciraro ({KAS_PERCENT}%)</p>
                       <p className="font-semibold text-brand-ink">{formatRupiah(sharePreview.kasAmount)}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-white/50">Net untuk Member</p>
-                      <p className="font-semibold text-emerald-400">{formatRupiah(sharePreview.distributable)}</p>
+                      <p className="text-xs text-ink-2">Net untuk Member</p>
+                      <p className="font-semibold text-ok">{formatRupiah(sharePreview.distributable)}</p>
                     </div>
                   </div>
                   <div className="mt-3 space-y-1">
                     {sharePreview.memberShares.map((ms, i) => (
                       <div key={i} className="flex items-center justify-between text-sm">
-                        <span className="text-white/60">
+                        <span className="text-ink-2">
                           {shareMembers[i]?.member_name} ({ms.percent}%)
                         </span>
-                        <span className="font-semibold text-emerald-400">{formatRupiah(ms.amount)}</span>
+                        <span className="font-semibold text-ok">{formatRupiah(ms.amount)}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-white/55 mt-2">
+                  <p className="text-xs text-ink-2 mt-2">
                     * Payout langsung terhitung (fee {KAS_PERCENT}% dipotong otomatis dari omzet) dan muncul di halaman Payouts.
                   </p>
                 </div>
@@ -2317,7 +2317,7 @@ export default function InventoriClient({
                   type="button"
                   onClick={saveShare}
                   disabled={sharing}
-                  className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
                 >
                   {sharing && (
                     <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -2330,7 +2330,7 @@ export default function InventoriClient({
                 <button
                   type="button"
                   onClick={closeShareForm}
-                  className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+                  className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
                 >
                   Batal
                 </button>
@@ -2349,40 +2349,40 @@ export default function InventoriClient({
 
           <div className="space-y-3">
             {filteredSales.map((s) => (
-              <div key={s.id} className="bg-surface rounded-xl border border-white/10 p-4">
+              <div key={s.id} className="bg-surface rounded-xl border border-line p-4">
                 <div className="flex flex-col md:flex-row md:items-center gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-sm text-brand-ink">{s.reference}</span>
                       {s.status === "void" && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400">DIBATALKAN</span>
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-bad">DIBATALKAN</span>
                       )}
-                      <span className="text-white/55 text-xs">{s.date}</span>
+                      <span className="text-ink-2 text-xs">{s.date}</span>
                       {s.transaction_ref && (
-                        <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-mono">
+                        <span className="px-2 py-0.5 rounded-full bg-blue-500/10 text-info text-xs font-mono">
                           kas {s.transaction_ref}
                         </span>
                       )}
-                      {s.payment_note && <span className="text-white/55 text-xs">· {s.payment_note}</span>}
+                      {s.payment_note && <span className="text-ink-2 text-xs">· {s.payment_note}</span>}
                       {s.payout && (
                         <a
                           href="/admin/payouts"
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${payoutStatusColor[s.payout.status] ?? "bg-white/5 text-white/50"}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${payoutStatusColor[s.payout.status] ?? "bg-surface-2 text-ink-2"}`}
                           title="Lihat di halaman Payouts"
                         >
                           Bagi hasil · {payoutStatusLabel[s.payout.status] ?? s.payout.status} · {formatRupiah(s.payout.net_amount)}
                         </a>
                       )}
                     </div>
-                    <div className="text-white mt-1 font-medium">
-                      Diberikan ke: <span className="text-white/70 font-normal">{s.recipient || "-"}</span>
+                    <div className="text-ink mt-1 font-medium">
+                      Diberikan ke: <span className="text-ink-2 font-normal">{s.recipient || "-"}</span>
                     </div>
-                    <div className="text-white/50 text-sm mt-0.5">
+                    <div className="text-ink-2 text-sm mt-0.5">
                       {s.items.map((i) => `${i.qty}× ${i.product_name}`).join(", ")}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-lg font-bold text-white">{formatRupiah(s.total)}</div>
+                    <div className="text-lg font-bold text-ink">{formatRupiah(s.total)}</div>
                     {isAdmin && s.status !== "void" && !s.payout && (
                       <button
                         onClick={() => openShareForm(s)}
@@ -2396,7 +2396,7 @@ export default function InventoriClient({
                       <button
                         onClick={() => removeSale(s.id)}
                         disabled={saving}
-                        className="mt-1 block ml-auto text-xs text-white/55 hover:text-red-400 transition disabled:opacity-40"
+                        className="mt-1 block ml-auto text-xs text-ink-2 hover:text-bad transition disabled:opacity-40"
                       >
                         Hapus &amp; balikkan
                       </button>
@@ -2406,7 +2406,7 @@ export default function InventoriClient({
               </div>
             ))}
             {filteredSales.length === 0 && (
-              <div className="bg-surface rounded-xl border border-dashed border-white/20 p-16 text-center text-white/55">
+              <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center text-ink-2">
                 <p className="text-lg font-medium mb-1">Belum ada penjualan</p>
                 <p className="text-sm">Catat penjualan — stok, kas, dan jurnal akan terisi otomatis.</p>
               </div>
@@ -2418,7 +2418,7 @@ export default function InventoriClient({
       {/* ================= TAB TITIPAN ================= */}
       {tab === "titipan" && (
         <>
-          <div className="flex gap-1 mb-4 bg-surface border border-white/10 rounded-xl p-1.5 w-fit">
+          <div className="flex gap-1 mb-4 bg-surface border border-line rounded-xl p-1.5 w-fit">
             {(["daftar", "toko"] as const).map((s) => (
               <button
                 key={s}
@@ -2431,7 +2431,7 @@ export default function InventoriClient({
                   setSuccess(null);
                 }}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
-                  titipSub === s ? "bg-white/10 text-white" : "text-white/50 hover:text-white hover:bg-white/5"
+                  titipSub === s ? "bg-surface-sunk text-ink" : "text-ink-2 hover:text-ink hover:bg-surface-2"
                 }`}
               >
                 {s === "daftar" ? "Daftar Titipan" : "Master Toko"}
@@ -2442,9 +2442,9 @@ export default function InventoriClient({
           {titipSub === "daftar" && (
             <>
               {showTitipForm && isAdmin && (
-                <form onSubmit={saveTitip} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
+                <form onSubmit={saveTitip} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-white">Titip ke Toko</h2>
+                    <h2 className="font-semibold text-ink">Titip ke Toko</h2>
                     <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/10 text-sky-400">
                       STOK − (KELUAR GUDANG)
                     </span>
@@ -2487,7 +2487,7 @@ export default function InventoriClient({
                   </div>
 
                   <div className="space-y-3">
-                    <div className="hidden sm:grid grid-cols-12 gap-2 text-xs text-white/50 font-medium">
+                    <div className="hidden sm:grid grid-cols-12 gap-2 text-xs text-ink-2 font-medium">
                       <div className="col-span-2 sm:col-span-5">Barang</div>
                       <div className="col-span-1 sm:col-span-2">Jumlah</div>
                       <div className="col-span-1 sm:col-span-3">Harga Jual (saat titip)</div>
@@ -2541,11 +2541,11 @@ export default function InventoriClient({
                             />
                           </div>
                           <div className="col-span-2 flex items-center justify-end gap-1">
-                            <span className="text-white/80 text-sm">{formatRupiah(subtotal)}</span>
+                            <span className="text-ink text-sm">{formatRupiah(subtotal)}</span>
                             <button
                               type="button"
                               onClick={() => setTitipItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev))}
-                              className="p-1 text-white/55 hover:text-red-400 transition"
+                              className="p-1 text-ink-2 hover:text-bad transition"
                               aria-label="Hapus baris"
                             >
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2554,7 +2554,7 @@ export default function InventoriClient({
                             </button>
                           </div>
                           {overStock && (
-                            <div className="col-span-2 sm:col-span-12 text-xs text-red-400 -mt-1">
+                            <div className="col-span-2 sm:col-span-12 text-xs text-bad -mt-1">
                               Stok {p?.name} tidak cukup (sisa {p?.stok} {p?.unit}).
                             </div>
                           )}
@@ -2570,10 +2570,10 @@ export default function InventoriClient({
                     </button>
                   </div>
 
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t border-white/10 pt-4">
-                    <div className="text-white/60 text-sm">
-                      Total nilai titip: <span className="text-white text-lg font-bold">{formatRupiah(titipTotal)}</span>
-                      <span className="block text-xs text-white/55 mt-0.5">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-t border-line pt-4">
+                    <div className="text-ink-2 text-sm">
+                      Total nilai titip: <span className="text-ink text-lg font-bold">{formatRupiah(titipTotal)}</span>
+                      <span className="block text-xs text-ink-2 mt-0.5">
                         Saat disimpan: stok berkurang. Penjualan &amp; retur dicatat menyusul dari toko.
                       </span>
                     </div>
@@ -2581,7 +2581,7 @@ export default function InventoriClient({
                       <button
                         type="submit"
                         disabled={saving}
-                        className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
                       >
                         {saving && (
                           <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -2594,7 +2594,7 @@ export default function InventoriClient({
                       <button
                         type="button"
                         onClick={() => setShowTitipForm(false)}
-                        className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+                        className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
                       >
                         Batal
                       </button>
@@ -2604,32 +2604,32 @@ export default function InventoriClient({
               )}
 
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
-                <div className="bg-surface rounded-xl border border-white/10 p-4">
-                  <div className="text-xs text-white/50 uppercase tracking-wide">Dititipkan</div>
-                  <div className="text-xl font-bold text-white mt-1">{formatNumber(titipanSummary.dititip)}</div>
-                  <div className="text-xs text-white/55 mt-0.5">{titipanSummary.notaAktif} nota aktif</div>
+                <div className="bg-surface rounded-xl border border-line p-4">
+                  <div className="text-xs text-ink-2 uppercase tracking-wide">Dititipkan</div>
+                  <div className="text-xl font-bold text-ink mt-1">{formatNumber(titipanSummary.dititip)}</div>
+                  <div className="text-xs text-ink-2 mt-0.5">{titipanSummary.notaAktif} nota aktif</div>
                 </div>
-                <div className="bg-surface rounded-xl border border-white/10 p-4">
-                  <div className="text-xs text-white/50 uppercase tracking-wide">Terjual</div>
-                  <div className="text-xl font-bold text-emerald-400 mt-1">{formatNumber(titipanSummary.terjual)}</div>
-                  <div className="text-xs text-white/55 mt-0.5">laporan dari toko</div>
+                <div className="bg-surface rounded-xl border border-line p-4">
+                  <div className="text-xs text-ink-2 uppercase tracking-wide">Terjual</div>
+                  <div className="text-xl font-bold text-ok mt-1">{formatNumber(titipanSummary.terjual)}</div>
+                  <div className="text-xs text-ink-2 mt-0.5">laporan dari toko</div>
                 </div>
-                <div className="bg-surface rounded-xl border border-white/10 p-4">
-                  <div className="text-xs text-white/50 uppercase tracking-wide">Retur</div>
+                <div className="bg-surface rounded-xl border border-line p-4">
+                  <div className="text-xs text-ink-2 uppercase tracking-wide">Retur</div>
                   <div className="text-xl font-bold text-teal-400 mt-1">{formatNumber(titipanSummary.retur)}</div>
-                  <div className="text-xs text-white/55 mt-0.5">kembali ke gudang</div>
+                  <div className="text-xs text-ink-2 mt-0.5">kembali ke gudang</div>
                 </div>
-                <div className="bg-surface rounded-xl border border-white/10 p-4">
-                  <div className="text-xs text-white/50 uppercase tracking-wide">Susut</div>
-                  <div className={`text-xl font-bold mt-1 ${titipanSummary.susut > 0 ? "text-red-400" : "text-white"}`}>
+                <div className="bg-surface rounded-xl border border-line p-4">
+                  <div className="text-xs text-ink-2 uppercase tracking-wide">Susut</div>
+                  <div className={`text-xl font-bold mt-1 ${titipanSummary.susut > 0 ? "text-bad" : "text-ink"}`}>
                     {formatNumber(titipanSummary.susut)}
                   </div>
-                  <div className="text-xs text-white/55 mt-0.5">hilang / rusak di toko</div>
+                  <div className="text-xs text-ink-2 mt-0.5">hilang / rusak di toko</div>
                 </div>
-                <div className="bg-surface rounded-xl border border-white/10 p-4">
-                  <div className="text-xs text-white/50 uppercase tracking-wide">Sisa di Toko</div>
+                <div className="bg-surface rounded-xl border border-line p-4">
+                  <div className="text-xs text-ink-2 uppercase tracking-wide">Sisa di Toko</div>
                   <div className="text-xl font-bold text-brand-ink mt-1">{formatNumber(titipanSummary.sisa)}</div>
-                  <div className="text-xs text-white/55 mt-0.5">{formatRupiah(titipanSummary.nilaiSisa)} (nilai modal)</div>
+                  <div className="text-xs text-ink-2 mt-0.5">{formatRupiah(titipanSummary.nilaiSisa)} (nilai modal)</div>
                 </div>
               </div>
 
@@ -2665,7 +2665,7 @@ export default function InventoriClient({
                   const totalSisa = c.items.reduce((s, i) => s + itemSums(i).sisa, 0);
                   const isOpen = expandedTitip === c.id;
                   return (
-                    <div key={c.id} className="bg-surface rounded-xl border border-white/10 p-4">
+                    <div key={c.id} className="bg-surface rounded-xl border border-line p-4">
                       <button
                         onClick={() => setExpandedTitip(isOpen ? null : c.id)}
                         className="w-full text-left flex flex-col md:flex-row md:items-center gap-3"
@@ -2674,51 +2674,51 @@ export default function InventoriClient({
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-sm text-brand-ink">{c.reference}</span>
                             {c.status === "void" && (
-                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400">
+                              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-bad">
                                 DIBATALKAN
                               </span>
                             )}
-                            <span className="text-white/55 text-xs">{c.date}</span>
-                            {c.note && <span className="text-white/55 text-xs">· {c.note}</span>}
+                            <span className="text-ink-2 text-xs">{c.date}</span>
+                            {c.note && <span className="text-ink-2 text-xs">· {c.note}</span>}
                           </div>
-                          <div className="text-white mt-1 font-medium">
-                            Toko: <span className="text-white/70 font-normal">{c.toko_name}</span>
-                            {c.toko_city && <span className="text-white/55 text-sm"> ({c.toko_city})</span>}
+                          <div className="text-ink mt-1 font-medium">
+                            Toko: <span className="text-ink-2 font-normal">{c.toko_name}</span>
+                            {c.toko_city && <span className="text-ink-2 text-sm"> ({c.toko_city})</span>}
                           </div>
-                          <div className="text-white/50 text-sm mt-0.5">
+                          <div className="text-ink-2 text-sm mt-0.5">
                             {c.items.map((i) => `${i.qty}× ${i.product_name}`).join(", ")}
                           </div>
                           {c.status === "void" && c.void_reason && (
-                            <div className="text-red-400/80 text-xs mt-1">Alasan: {c.void_reason}</div>
+                            <div className="text-bad text-xs mt-1">Alasan: {c.void_reason}</div>
                           )}
                         </div>
                         <div className="text-right whitespace-nowrap">
-                          <div className="text-sm text-white/60">
-                            Dititip <span className="text-white font-semibold">{formatNumber(totalDititip)}</span>
+                          <div className="text-sm text-ink-2">
+                            Dititip <span className="text-ink font-semibold">{formatNumber(totalDititip)}</span>
                           </div>
-                          <div className="text-sm text-white/60">
+                          <div className="text-sm text-ink-2">
                             Sisa{" "}
-                            <span className={`font-semibold ${totalSisa > 0 ? "text-brand-ink" : "text-emerald-400"}`}>
+                            <span className={`font-semibold ${totalSisa > 0 ? "text-brand-ink" : "text-ok"}`}>
                               {formatNumber(totalSisa)}
                             </span>
                           </div>
-                          <div className="text-xs text-white/55 mt-0.5">{isOpen ? "Tutup detail" : "Buka detail"}</div>
+                          <div className="text-xs text-ink-2 mt-0.5">{isOpen ? "Tutup detail" : "Buka detail"}</div>
                         </div>
                       </button>
 
                       {isOpen && (
-                        <div className="mt-4 border-t border-white/10 pt-4 space-y-4">
+                        <div className="mt-4 border-t border-line pt-4 space-y-4">
                           {c.items.map((it) => {
                             const s = itemSums(it);
                             return (
-                              <div key={it.id} className="rounded-lg border border-white/10 p-3">
+                              <div key={it.id} className="rounded-lg border border-line p-3">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                   <div>
-                                    <div className="text-white font-medium">
+                                    <div className="text-ink font-medium">
                                       {it.product_name}
-                                      <span className="text-white/55 font-normal"> ({it.product_sku ?? "-"})</span>
+                                      <span className="text-ink-2 font-normal"> ({it.product_sku ?? "-"})</span>
                                     </div>
-                                    <div className="text-white/50 text-xs mt-0.5">
+                                    <div className="text-ink-2 text-xs mt-0.5">
                                       Dititip {formatNumber(it.qty)} {it.product_unit} · {formatRupiah(it.harga_jual)}/pcs
                                     </div>
                                   </div>
@@ -2727,7 +2727,7 @@ export default function InventoriClient({
                                       <button
                                         onClick={() => openEventForm(it, c.reference, "terjual")}
                                         disabled={s.sisa <= 0}
-                                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-ok hover:bg-emerald-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
                                       >
                                         + Terjual
                                       </button>
@@ -2741,7 +2741,7 @@ export default function InventoriClient({
                                       <button
                                         onClick={() => openEventForm(it, c.reference, "susut")}
                                         disabled={s.sisa <= 0}
-                                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-500/10 text-bad hover:bg-red-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
                                       >
                                         + Hilang/Rusak
                                       </button>
@@ -2750,27 +2750,27 @@ export default function InventoriClient({
                                 </div>
 
                                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3 text-center">
-                                  <div className="rounded-lg bg-white/5 py-2">
-                                    <div className="text-xs text-white/55 uppercase">Dititip</div>
-                                    <div className="text-white font-semibold">{formatNumber(it.qty)}</div>
+                                  <div className="rounded-lg bg-surface-2 py-2">
+                                    <div className="text-xs text-ink-2 uppercase">Dititip</div>
+                                    <div className="text-ink font-semibold">{formatNumber(it.qty)}</div>
                                   </div>
-                                  <div className="rounded-lg bg-white/5 py-2">
-                                    <div className="text-xs text-white/55 uppercase">Terjual</div>
-                                    <div className="text-emerald-400 font-semibold">{formatNumber(s.terjual)}</div>
+                                  <div className="rounded-lg bg-surface-2 py-2">
+                                    <div className="text-xs text-ink-2 uppercase">Terjual</div>
+                                    <div className="text-ok font-semibold">{formatNumber(s.terjual)}</div>
                                   </div>
-                                  <div className="rounded-lg bg-white/5 py-2">
-                                    <div className="text-xs text-white/55 uppercase">Retur</div>
+                                  <div className="rounded-lg bg-surface-2 py-2">
+                                    <div className="text-xs text-ink-2 uppercase">Retur</div>
                                     <div className="text-teal-400 font-semibold">{formatNumber(s.retur)}</div>
                                   </div>
-                                  <div className="rounded-lg bg-white/5 py-2">
-                                    <div className="text-xs text-white/55 uppercase">Susut</div>
-                                    <div className={`font-semibold ${s.susut > 0 ? "text-red-400" : "text-white/60"}`}>
+                                  <div className="rounded-lg bg-surface-2 py-2">
+                                    <div className="text-xs text-ink-2 uppercase">Susut</div>
+                                    <div className={`font-semibold ${s.susut > 0 ? "text-bad" : "text-ink-2"}`}>
                                       {formatNumber(s.susut)}
                                     </div>
                                   </div>
                                   <div className="rounded-lg bg-brand/10 py-2">
-                                    <div className="text-xs text-white/55 uppercase">Sisa</div>
-                                    <div className={`font-bold ${s.sisa > 0 ? "text-brand-ink" : "text-emerald-400"}`}>
+                                    <div className="text-xs text-ink-2 uppercase">Sisa</div>
+                                    <div className={`font-bold ${s.sisa > 0 ? "text-brand-ink" : "text-ok"}`}>
                                       {formatNumber(s.sisa)}
                                     </div>
                                   </div>
@@ -2781,21 +2781,21 @@ export default function InventoriClient({
                                     {it.events.map((ev) => (
                                       <div
                                         key={ev.id}
-                                        className="flex items-center gap-2 text-xs text-white/60 border-t border-white/5 pt-1.5"
+                                        className="flex items-center gap-2 text-xs text-ink-2 border-t border-line-soft pt-1.5"
                                       >
                                         <span className={`px-1.5 py-0.5 rounded-full text-xs font-medium ${eventTypeColor[ev.type]}`}>
                                           {eventTypeLabel[ev.type]}
                                         </span>
-                                        <span className="text-white/80 font-medium">
+                                        <span className="text-ink font-medium">
                                           {formatNumber(ev.qty)} {it.product_unit}
                                         </span>
-                                        <span className="text-white/55">{ev.date}</span>
+                                        <span className="text-ink-2">{ev.date}</span>
                                         {ev.note && <span className="truncate">{ev.note}</span>}
                                         <span className="flex-1" />
                                         {c.status === "active" && isAdmin && (
                                           <button
                                             onClick={() => removeEvent(ev, it)}
-                                            className="text-white/55 hover:text-red-400 transition"
+                                            className="text-ink-2 hover:text-bad transition"
                                             aria-label="Hapus catatan"
                                             title="Hapus catatan (retur akan mengurangi stok lagi)"
                                           >
@@ -2818,11 +2818,11 @@ export default function InventoriClient({
                           })}
 
                           {isAdmin && c.status === "active" && (
-                            <div className="flex justify-end border-t border-white/10 pt-3">
+                            <div className="flex justify-end border-t border-line pt-3">
                               <button
                                 onClick={() => voidTitip(c)}
                                 disabled={saving}
-                                className="text-xs text-white/55 hover:text-red-400 transition disabled:opacity-40"
+                                className="text-xs text-ink-2 hover:text-bad transition disabled:opacity-40"
                               >
                                 Batalkan nota &amp; kembalikan stok
                               </button>
@@ -2834,7 +2834,7 @@ export default function InventoriClient({
                   );
                 })}
                 {filteredConsignments.length === 0 && (
-                  <div className="bg-surface rounded-xl border border-dashed border-white/20 p-16 text-center text-white/55">
+                  <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center text-ink-2">
                     <p className="text-lg font-medium mb-1">Belum ada titipan</p>
                     <p className="text-sm">
                       Titip barang ke toko — stok berkurang, lalu catat terjual / retur saat toko melapor.
@@ -2848,8 +2848,8 @@ export default function InventoriClient({
           {titipSub === "toko" && (
             <>
               {showTokoForm && isAdmin && (
-                <form onSubmit={saveToko} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
-                  <h2 className="font-semibold text-white">{editingToko ? "Ubah Toko" : "Tambah Toko"}</h2>
+                <form onSubmit={saveToko} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
+                  <h2 className="font-semibold text-ink">{editingToko ? "Ubah Toko" : "Tambah Toko"}</h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className={labelCls}>Nama Toko *</label>
@@ -2906,7 +2906,7 @@ export default function InventoriClient({
                       />
                     </div>
                     {editingToko && (
-                      <label className="flex items-center gap-2 text-sm text-white/70">
+                      <label className="flex items-center gap-2 text-sm text-ink-2">
                         <input
                           type="checkbox"
                           checked={tokoForm.is_active}
@@ -2921,7 +2921,7 @@ export default function InventoriClient({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
+                      className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 inline-flex items-center gap-2"
                     >
                       {saving && (
                         <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -2937,7 +2937,7 @@ export default function InventoriClient({
                         setShowTokoForm(false);
                         setEditingToko(null);
                       }}
-                      className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+                      className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
                     >
                       Batal
                     </button>
@@ -2953,10 +2953,10 @@ export default function InventoriClient({
                 </div>
               </div>
 
-              <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
+              <div className="bg-surface rounded-xl border border-line overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                    <tr className="text-left text-xs text-ink-2 border-b border-line">
                       <th className="px-4 py-3 font-medium">Nama Toko</th>
                       <th className="px-4 py-3 font-medium">Kontak</th>
                       <th className="px-4 py-3 font-medium">Kota</th>
@@ -2971,23 +2971,23 @@ export default function InventoriClient({
                     {tokos.map((t) => {
                       const r = tokoRecap.find((x) => x.toko_id === t.id);
                       return (
-                        <tr key={t.id} className="border-b border-white/5 hover:bg-white/5">
-                          <td className="px-4 py-3 font-medium text-white">
+                        <tr key={t.id} className="border-b border-line-soft hover:bg-surface-2">
+                          <td className="px-4 py-3 font-medium text-ink">
                             {t.name}
-                            {t.notes && <div className="text-white/55 text-xs font-normal">{t.notes}</div>}
+                            {t.notes && <div className="text-ink-2 text-xs font-normal">{t.notes}</div>}
                           </td>
-                          <td className="px-4 py-3 text-white/60">
+                          <td className="px-4 py-3 text-ink-2">
                             {t.contact_name || "-"}
-                            {t.phone && <div className="text-white/55 text-xs">{t.phone}</div>}
+                            {t.phone && <div className="text-ink-2 text-xs">{t.phone}</div>}
                           </td>
-                          <td className="px-4 py-3 text-white/60">{t.city || "-"}</td>
-                          <td className="px-4 py-3 text-right text-white/80">{formatNumber(r?.dititip ?? 0)}</td>
-                          <td className="px-4 py-3 text-right text-emerald-400">{formatNumber(r?.terjual ?? 0)}</td>
+                          <td className="px-4 py-3 text-ink-2">{t.city || "-"}</td>
+                          <td className="px-4 py-3 text-right text-ink">{formatNumber(r?.dititip ?? 0)}</td>
+                          <td className="px-4 py-3 text-right text-ok">{formatNumber(r?.terjual ?? 0)}</td>
                           <td className="px-4 py-3 text-right font-semibold text-brand-ink">{formatNumber(r?.sisa ?? 0)}</td>
                           <td className="px-4 py-3">
                             <span
                               className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                t.is_active ? "bg-emerald-500/10 text-emerald-400" : "bg-white/10 text-white/55"
+                                t.is_active ? "bg-emerald-500/10 text-ok" : "bg-surface-sunk text-ink-2"
                               }`}
                             >
                               {t.is_active ? "Aktif" : "Nonaktif"}
@@ -2998,7 +2998,7 @@ export default function InventoriClient({
                               <>
                                 <button
                                   onClick={() => openEditToko(t)}
-                                  className="p-1.5 text-white/55 hover:text-brand-ink transition"
+                                  className="p-1.5 text-ink-2 hover:text-brand-ink transition"
                                   aria-label="Ubah toko"
                                 >
                                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3013,7 +3013,7 @@ export default function InventoriClient({
                                 {t.is_active && (
                                   <button
                                     onClick={() => removeToko(t)}
-                                    className="p-1.5 text-white/55 hover:text-red-400 transition"
+                                    className="p-1.5 text-ink-2 hover:text-bad transition"
                                     aria-label="Nonaktifkan toko"
                                     title="Nonaktifkan toko"
                                   >
@@ -3036,7 +3036,7 @@ export default function InventoriClient({
                   </tbody>
                 </table>
                 {tokos.length === 0 && (
-                  <div className="p-16 text-center text-white/55">
+                  <div className="p-16 text-center text-ink-2">
                     <p className="text-lg font-medium mb-1">Belum ada toko</p>
                     <p className="text-sm">Tambahkan toko tempat barang dititipkan, lalu catat titipan ke sana.</p>
                   </div>
@@ -3048,17 +3048,17 @@ export default function InventoriClient({
           {/* ================= MODAL CATATAN TITIPAN ================= */}
           {eventForm && (
             <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 md:p-10 overflow-y-auto">
-              <div className="bg-[#111] border border-white/10 rounded-2xl w-full max-w-md mt-10">
-                <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+              <div className="bg-surface border border-line rounded-2xl w-full max-w-md mt-10">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-line">
                   <div>
-                    <h2 className="font-semibold text-white">Catat dari Toko</h2>
-                    <p className="text-white/50 text-sm mt-0.5">
+                    <h2 className="font-semibold text-ink">Catat dari Toko</h2>
+                    <p className="text-ink-2 text-sm mt-0.5">
                       {eventForm.reference} · {eventForm.item.product_name}
                     </p>
                   </div>
                   <button
                     onClick={() => setEventForm(null)}
-                    className="p-2 text-white/55 hover:text-white transition"
+                    className="p-2 text-ink-2 hover:text-ink transition"
                     aria-label="Tutup"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3111,9 +3111,9 @@ export default function InventoriClient({
                       className={inputCls}
                     />
                   </div>
-                  <div className="rounded-lg bg-white/5 px-3 py-2 text-xs text-white/50">
+                  <div className="rounded-lg bg-surface-2 px-3 py-2 text-xs text-ink-2">
                     Sisa titip saat ini:{" "}
-                    <span className="text-white font-semibold">
+                    <span className="text-ink font-semibold">
                       {formatNumber(itemSums(eventForm.item).sisa)} {eventForm.item.product_unit}
                     </span>
                     {eventForm.type === "retur" && (
@@ -3129,14 +3129,14 @@ export default function InventoriClient({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60"
+                      className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60"
                     >
                       {saving ? "Menyimpan..." : "Simpan Catatan"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setEventForm(null)}
-                      className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition"
+                      className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition"
                     >
                       Batal
                     </button>
@@ -3152,32 +3152,32 @@ export default function InventoriClient({
       {tab === "laporan" && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div className="bg-surface rounded-xl border border-white/10 p-5">
-              <div className="text-xs text-white/50 uppercase tracking-wide">Nilai Persediaan</div>
-              <div className="text-2xl font-bold text-white mt-2">{formatRupiah(valuation)}</div>
-              <div className="text-xs text-white/55 mt-1">Σ stok × harga modal</div>
+            <div className="bg-surface rounded-xl border border-line p-5">
+              <div className="text-xs text-ink-2 uppercase tracking-wide">Nilai Persediaan</div>
+              <div className="text-2xl font-bold text-ink mt-2">{formatRupiah(valuation)}</div>
+              <div className="text-xs text-ink-2 mt-1">Σ stok × harga modal</div>
             </div>
-            <div className="bg-surface rounded-xl border border-white/10 p-5">
-              <div className="text-xs text-white/50 uppercase tracking-wide">Barang Stok Menipis</div>
-              <div className={`text-2xl font-bold mt-2 ${lowStock.length > 0 ? "text-red-400" : "text-emerald-400"}`}>
+            <div className="bg-surface rounded-xl border border-line p-5">
+              <div className="text-xs text-ink-2 uppercase tracking-wide">Barang Stok Menipis</div>
+              <div className={`text-2xl font-bold mt-2 ${lowStock.length > 0 ? "text-bad" : "text-ok"}`}>
                 {lowStock.length}
               </div>
-              <div className="text-xs text-white/55 mt-1">barang di bawah / sama dengan stok minimum</div>
+              <div className="text-xs text-ink-2 mt-1">barang di bawah / sama dengan stok minimum</div>
             </div>
-            <div className="bg-surface rounded-xl border border-white/10 p-5">
-              <div className="text-xs text-white/50 uppercase tracking-wide">Total Penjualan</div>
-              <div className="text-2xl font-bold text-white mt-2">{formatRupiah(sales.filter((x) => x.status !== "void").reduce((s, x) => s + x.total, 0))}</div>
-              <div className="text-xs text-white/55 mt-1">{sales.filter((x) => x.status !== "void").length} transaksi penjualan tercatat (dibatalkan tidak dihitung)</div>
+            <div className="bg-surface rounded-xl border border-line p-5">
+              <div className="text-xs text-ink-2 uppercase tracking-wide">Total Penjualan</div>
+              <div className="text-2xl font-bold text-ink mt-2">{formatRupiah(sales.filter((x) => x.status !== "void").reduce((s, x) => s + x.total, 0))}</div>
+              <div className="text-xs text-ink-2 mt-1">{sales.filter((x) => x.status !== "void").length} transaksi penjualan tercatat (dibatalkan tidak dihitung)</div>
             </div>
           </div>
 
-          <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto mb-6">
-            <div className="px-4 py-3 border-b border-white/10 font-semibold text-white text-sm">
+          <div className="bg-surface rounded-xl border border-line overflow-x-auto mb-6">
+            <div className="px-4 py-3 border-b border-line font-semibold text-ink text-sm">
               Kartu Stok / Valuasi Persediaan
             </div>
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                <tr className="text-left text-xs text-ink-2 border-b border-line">
                   <th className="px-4 py-3 font-medium">Barang</th>
                   <th className="px-4 py-3 font-medium">Satuan</th>
                   <th className="px-4 py-3 font-medium text-right">Stok</th>
@@ -3188,22 +3188,22 @@ export default function InventoriClient({
               </thead>
               <tbody>
                 {products.map((p) => (
-                  <tr key={p.id} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="px-4 py-3 text-white font-medium">
+                  <tr key={p.id} className="border-b border-line-soft hover:bg-surface-2">
+                    <td className="px-4 py-3 text-ink font-medium">
                       {p.name}
                       {p.is_raw_material && (
-                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 text-xs font-medium">bahan</span>
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/10 text-warn text-xs font-medium">bahan</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-white/60">{p.unit}</td>
-                    <td className="px-4 py-3 text-right text-white/80">{formatNumber(p.stok)}</td>
-                    <td className="px-4 py-3 text-right text-white/70">{formatRupiah(p.harga_modal)}</td>
-                    <td className="px-4 py-3 text-right text-white font-semibold">{formatRupiah(p.stok * p.harga_modal)}</td>
-                    <td className="px-4 py-3 text-right text-white/50">{formatNumber(p.stok_min)}</td>
+                    <td className="px-4 py-3 text-ink-2">{p.unit}</td>
+                    <td className="px-4 py-3 text-right text-ink">{formatNumber(p.stok)}</td>
+                    <td className="px-4 py-3 text-right text-ink-2">{formatRupiah(p.harga_modal)}</td>
+                    <td className="px-4 py-3 text-right text-ink font-semibold">{formatRupiah(p.stok * p.harga_modal)}</td>
+                    <td className="px-4 py-3 text-right text-ink-2">{formatNumber(p.stok_min)}</td>
                   </tr>
                 ))}
-                <tr className="bg-white/5">
-                  <td colSpan={4} className="px-4 py-3 text-right text-white/60 font-semibold">
+                <tr className="bg-surface-2">
+                  <td colSpan={4} className="px-4 py-3 text-right text-ink-2 font-semibold">
                     Total
                   </td>
                   <td className="px-4 py-3 text-right text-brand-ink font-bold">{formatRupiah(valuation)}</td>
@@ -3214,14 +3214,14 @@ export default function InventoriClient({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
-              <div className="px-4 py-3 border-b border-white/10 font-semibold text-white text-sm">Stok Menipis</div>
+            <div className="bg-surface rounded-xl border border-line overflow-x-auto">
+              <div className="px-4 py-3 border-b border-line font-semibold text-ink text-sm">Stok Menipis</div>
               {lowStock.length === 0 ? (
-                <div className="p-8 text-center text-white/55 text-sm">Semua stok aman.</div>
+                <div className="p-8 text-center text-ink-2 text-sm">Semua stok aman.</div>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                    <tr className="text-left text-xs text-ink-2 border-b border-line">
                       <th className="px-4 py-3 font-medium">Barang</th>
                       <th className="px-4 py-3 font-medium text-right">Stok</th>
                       <th className="px-4 py-3 font-medium text-right">Minimum</th>
@@ -3229,10 +3229,10 @@ export default function InventoriClient({
                   </thead>
                   <tbody>
                     {lowStock.map((p) => (
-                      <tr key={p.id} className="border-b border-white/5">
-                        <td className="px-4 py-3 text-white">{p.name}</td>
-                        <td className="px-4 py-3 text-right text-red-400 font-semibold">{formatNumber(p.stok)}</td>
-                        <td className="px-4 py-3 text-right text-white/50">{formatNumber(p.stok_min)}</td>
+                      <tr key={p.id} className="border-b border-line-soft">
+                        <td className="px-4 py-3 text-ink">{p.name}</td>
+                        <td className="px-4 py-3 text-right text-bad font-semibold">{formatNumber(p.stok)}</td>
+                        <td className="px-4 py-3 text-right text-ink-2">{formatNumber(p.stok_min)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -3240,14 +3240,14 @@ export default function InventoriClient({
               )}
             </div>
 
-            <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto">
-              <div className="px-4 py-3 border-b border-white/10 font-semibold text-white text-sm">Rekap Penjualan per Barang</div>
+            <div className="bg-surface rounded-xl border border-line overflow-x-auto">
+              <div className="px-4 py-3 border-b border-line font-semibold text-ink text-sm">Rekap Penjualan per Barang</div>
               {soldRecap.length === 0 ? (
-                <div className="p-8 text-center text-white/55 text-sm">Belum ada penjualan tercatat.</div>
+                <div className="p-8 text-center text-ink-2 text-sm">Belum ada penjualan tercatat.</div>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                    <tr className="text-left text-xs text-ink-2 border-b border-line">
                       <th className="px-4 py-3 font-medium">Barang</th>
                       <th className="px-4 py-3 font-medium text-right">Terjual</th>
                       <th className="px-4 py-3 font-medium text-right">Omzet</th>
@@ -3256,11 +3256,11 @@ export default function InventoriClient({
                   </thead>
                   <tbody>
                     {soldRecap.map(([pid, r]) => (
-                      <tr key={pid} className="border-b border-white/5">
-                        <td className="px-4 py-3 text-white">{r.name}</td>
-                        <td className="px-4 py-3 text-right text-white/80">{formatNumber(r.terjual)}</td>
-                        <td className="px-4 py-3 text-right text-white/70">{formatRupiah(r.omzet)}</td>
-                        <td className="px-4 py-3 text-right text-emerald-400 font-semibold">{formatRupiah(r.omzet - r.modal)}</td>
+                      <tr key={pid} className="border-b border-line-soft">
+                        <td className="px-4 py-3 text-ink">{r.name}</td>
+                        <td className="px-4 py-3 text-right text-ink">{formatNumber(r.terjual)}</td>
+                        <td className="px-4 py-3 text-right text-ink-2">{formatRupiah(r.omzet)}</td>
+                        <td className="px-4 py-3 text-right text-ok font-semibold">{formatRupiah(r.omzet - r.modal)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -3269,19 +3269,19 @@ export default function InventoriClient({
             </div>
           </div>
 
-          <div className="bg-surface rounded-xl border border-white/10 overflow-x-auto mt-6">
-            <div className="px-4 py-3 border-b border-white/10 font-semibold text-white text-sm">
+          <div className="bg-surface rounded-xl border border-line overflow-x-auto mt-6">
+            <div className="px-4 py-3 border-b border-line font-semibold text-ink text-sm">
               Rekap Titipan per Toko
-              <span className="ml-2 text-white/55 font-normal text-xs">
+              <span className="ml-2 text-ink-2 font-normal text-xs">
                 sisa = barang yang masih dititipkan dan belum laku / kembali
               </span>
             </div>
             {tokoRecap.length === 0 ? (
-              <div className="p-8 text-center text-white/55 text-sm">Belum ada titipan aktif ke toko mana pun.</div>
+              <div className="p-8 text-center text-ink-2 text-sm">Belum ada titipan aktif ke toko mana pun.</div>
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                  <tr className="text-left text-xs text-ink-2 border-b border-line">
                     <th className="px-4 py-3 font-medium">Toko</th>
                     <th className="px-4 py-3 font-medium text-right">Dititip</th>
                     <th className="px-4 py-3 font-medium text-right">Terjual</th>
@@ -3293,30 +3293,30 @@ export default function InventoriClient({
                 </thead>
                 <tbody>
                   {tokoRecap.map((t) => (
-                    <tr key={t.toko_id} className="border-b border-white/5">
-                      <td className="px-4 py-3 text-white">{t.name}</td>
-                      <td className="px-4 py-3 text-right text-white/80">{formatNumber(t.dititip)}</td>
-                      <td className="px-4 py-3 text-right text-emerald-400">{formatNumber(t.terjual)}</td>
+                    <tr key={t.toko_id} className="border-b border-line-soft">
+                      <td className="px-4 py-3 text-ink">{t.name}</td>
+                      <td className="px-4 py-3 text-right text-ink">{formatNumber(t.dititip)}</td>
+                      <td className="px-4 py-3 text-right text-ok">{formatNumber(t.terjual)}</td>
                       <td className="px-4 py-3 text-right text-teal-400">{formatNumber(t.retur)}</td>
-                      <td className={`px-4 py-3 text-right ${t.susut > 0 ? "text-red-400" : "text-white/55"}`}>
+                      <td className={`px-4 py-3 text-right ${t.susut > 0 ? "text-bad" : "text-ink-2"}`}>
                         {formatNumber(t.susut)}
                       </td>
                       <td className="px-4 py-3 text-right font-semibold text-brand-ink">{formatNumber(t.sisa)}</td>
-                      <td className="px-4 py-3 text-right text-white/70">{formatRupiah(t.nilaiSisa)}</td>
+                      <td className="px-4 py-3 text-right text-ink-2">{formatRupiah(t.nilaiSisa)}</td>
                     </tr>
                   ))}
-                  <tr className="bg-white/5">
-                    <td className="px-4 py-3 text-right text-white/60 font-semibold">Total</td>
-                    <td className="px-4 py-3 text-right text-white font-semibold">
+                  <tr className="bg-surface-2">
+                    <td className="px-4 py-3 text-right text-ink-2 font-semibold">Total</td>
+                    <td className="px-4 py-3 text-right text-ink font-semibold">
                       {formatNumber(tokoRecap.reduce((s, t) => s + t.dititip, 0))}
                     </td>
-                    <td className="px-4 py-3 text-right text-emerald-400 font-semibold">
+                    <td className="px-4 py-3 text-right text-ok font-semibold">
                       {formatNumber(tokoRecap.reduce((s, t) => s + t.terjual, 0))}
                     </td>
                     <td className="px-4 py-3 text-right text-teal-400 font-semibold">
                       {formatNumber(tokoRecap.reduce((s, t) => s + t.retur, 0))}
                     </td>
-                    <td className="px-4 py-3 text-right text-white/60 font-semibold">
+                    <td className="px-4 py-3 text-right text-ink-2 font-semibold">
                       {formatNumber(tokoRecap.reduce((s, t) => s + t.susut, 0))}
                     </td>
                     <td className="px-4 py-3 text-right text-brand-ink font-bold">
@@ -3334,34 +3334,34 @@ export default function InventoriClient({
       )}
       {historyProduct && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 md:p-10 overflow-y-auto">
-          <div className="bg-[#111] border border-white/10 rounded-2xl w-full max-w-3xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+          <div className="bg-surface border border-line rounded-2xl w-full max-w-3xl">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line">
               <div>
-                <h2 className="font-semibold text-white">
+                <h2 className="font-semibold text-ink">
                   Riwayat Barang — {historyProduct.name}
-                  {historyProduct.sku && <span className="text-white/55 font-mono text-sm ml-2">{historyProduct.sku}</span>}
+                  {historyProduct.sku && <span className="text-ink-2 font-mono text-sm ml-2">{historyProduct.sku}</span>}
                 </h2>
-                <p className="text-white/50 text-sm mt-0.5">
-                  Stok saat ini: <span className="text-white font-semibold">{formatNumber(historyProduct.stok)}</span>{" "}
+                <p className="text-ink-2 text-sm mt-0.5">
+                  Stok saat ini: <span className="text-ink font-semibold">{formatNumber(historyProduct.stok)}</span>{" "}
                   {historyProduct.unit} · Kartu stok (saldo berjalan)
                 </p>
               </div>
-              <button onClick={() => setHistoryProduct(null)} className="p-2 text-white/55 hover:text-white transition" aria-label="Tutup">
+              <button onClick={() => setHistoryProduct(null)} className="p-2 text-ink-2 hover:text-ink transition" aria-label="Tutup">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
             <div className="p-6 max-h-[70vh] overflow-y-auto">
-              {historyLoading && <div className="text-white/50 text-sm">Memuat riwayat...</div>}
+              {historyLoading && <div className="text-ink-2 text-sm">Memuat riwayat...</div>}
               {!historyLoading && historyRows.length === 0 && (
-                <div className="text-white/55 text-sm text-center py-8">Belum ada mutasi untuk barang ini.</div>
+                <div className="text-ink-2 text-sm text-center py-8">Belum ada mutasi untuk barang ini.</div>
               )}
               {!historyLoading && historyRows.length > 0 && (
                 <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs text-white/50 border-b border-white/10">
+                    <tr className="text-left text-xs text-ink-2 border-b border-line">
                       <th className="px-2 py-2 font-medium">Tanggal</th>
                       <th className="px-2 py-2 font-medium">Alasan</th>
                       <th className="px-2 py-2 font-medium text-right">Masuk</th>
@@ -3372,19 +3372,19 @@ export default function InventoriClient({
                   </thead>
                   <tbody>
                     {historyRows.map(({ movement: m, saldo }) => (
-                      <tr key={m.id} className="border-b border-white/5">
-                        <td className="px-2 py-2 text-white/60 whitespace-nowrap">{formatDateTime(m.created_at)}</td>
+                      <tr key={m.id} className="border-b border-line-soft">
+                        <td className="px-2 py-2 text-ink-2 whitespace-nowrap">{formatDateTime(m.created_at)}</td>
                         <td className="px-2 py-2">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${reasonColor[m.reason] ?? "bg-white/10 text-white/60"}`}>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${reasonColor[m.reason] ?? "bg-surface-sunk text-ink-2"}`}>
                             {reasonLabel[m.reason] ?? m.reason}
                           </span>
                         </td>
-                        <td className="px-2 py-2 text-right text-emerald-400">{m.type === "in" ? formatNumber(m.qty) : "-"}</td>
-                        <td className="px-2 py-2 text-right text-red-400">{m.type === "out" ? formatNumber(m.qty) : "-"}</td>
-                        <td className="px-2 py-2 text-right font-semibold text-white">{formatNumber(saldo)}</td>
-                        <td className="px-2 py-2 text-white/60">
+                        <td className="px-2 py-2 text-right text-ok">{m.type === "in" ? formatNumber(m.qty) : "-"}</td>
+                        <td className="px-2 py-2 text-right text-bad">{m.type === "out" ? formatNumber(m.qty) : "-"}</td>
+                        <td className="px-2 py-2 text-right font-semibold text-ink">{formatNumber(saldo)}</td>
+                        <td className="px-2 py-2 text-ink-2">
                           {m.recipient || m.note || "-"}
-                          {m.created_by_name && <span className="text-white/55 text-xs"> · {m.created_by_name}</span>}
+                          {m.created_by_name && <span className="text-ink-2 text-xs"> · {m.created_by_name}</span>}
                         </td>
                       </tr>
                     ))}

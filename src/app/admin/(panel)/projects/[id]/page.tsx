@@ -109,8 +109,8 @@ export default async function ProjectDetailPage({
 
   const statusLabel: Record<string, string> = { active: "Aktif", completed: "Selesai", paid: "Dibayar" };
   const statusColor: Record<string, string> = {
-    active: "bg-blue-500/10 text-blue-400",
-    completed: "bg-emerald-500/10 text-emerald-400",
+    active: "bg-blue-500/10 text-info",
+    completed: "bg-emerald-500/10 text-ok",
     paid: "bg-green-600 text-white",
   };
 

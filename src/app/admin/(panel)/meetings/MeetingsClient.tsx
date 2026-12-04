@@ -48,9 +48,9 @@ const emptyForm = {
 };
 
 const inputCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white placeholder:text-white/55 focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink placeholder:text-ink-2 focus:border-brand outline-none transition";
 const selectCls =
-  "w-full px-4 py-2.5 rounded-lg border border-white/10 bg-field text-white focus:border-brand outline-none transition";
+  "w-full px-4 py-2.5 rounded-lg border border-line bg-field text-ink focus:border-brand outline-none transition";
 
 export default function MeetingsClient({ notes, attendees, actionItems, members, projects, isAdmin }: Props) {
   const router = useRouter();
@@ -214,8 +214,8 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
     <>
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white">Rapat & Tindak Lanjut</h1>
-          <p className="text-white/50 mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold text-ink">Rapat & Tindak Lanjut</h1>
+          <p className="text-ink-2 mt-1">
             Catatan rapat, peserta, dan daftar tindak lanjut beserta penanggung jawab.
           </p>
         </div>
@@ -233,37 +233,37 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
       </div>
 
       {error && (
-        <div className="mb-6 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
+        <div className="mb-6 text-sm text-bad bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">{error}</div>
       )}
       {success && (
-        <div className="mb-6 text-sm text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
+        <div className="mb-6 text-sm text-ok bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-3">{success}</div>
       )}
 
       {showForm && isAdmin && (
-        <form onSubmit={save} className="bg-surface rounded-xl border border-white/10 p-6 mb-6 space-y-4">
-          <h2 className="font-semibold text-white">{editingId ? "Ubah Catatan Rapat" : "Buat Catatan Rapat"}</h2>
+        <form onSubmit={save} className="bg-surface rounded-xl border border-line p-6 mb-6 space-y-4">
+          <h2 className="font-semibold text-ink">{editingId ? "Ubah Catatan Rapat" : "Buat Catatan Rapat"}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Judul *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Judul *</label>
               <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="mis. Kickoff Project Website" className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Tanggal *</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Tanggal *</label>
               <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={inputCls} />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-white/70 mb-1">Agenda</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Agenda</label>
               <textarea rows={2} value={form.agenda} onChange={(e) => setForm({ ...form, agenda: e.target.value })}
                 placeholder="Topik yang dibahas..." className={inputCls} />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-white/70 mb-1">Catatan</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Catatan</label>
               <textarea rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 placeholder="Hasil diskusi dan keputusan..." className={inputCls} />
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Project Terkait</label>
+              <label className="block text-sm font-medium text-ink-2 mb-1">Project Terkait</label>
               <select value={form.project_id} onChange={(e) => setForm({ ...form, project_id: e.target.value })} className={selectCls}>
                 <option value="">Tidak ada</option>
                 {projects.map((p) => (
@@ -272,11 +272,11 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-white/70 mb-1">Peserta</label>
-              <div className="max-h-36 overflow-y-auto border border-white/10 rounded-lg p-3 space-y-1.5">
-                {members.length === 0 && <p className="text-xs text-white/55">Belum ada anggota.</p>}
+              <label className="block text-sm font-medium text-ink-2 mb-1">Peserta</label>
+              <div className="max-h-36 overflow-y-auto border border-line rounded-lg p-3 space-y-1.5">
+                {members.length === 0 && <p className="text-xs text-ink-2">Belum ada anggota.</p>}
                 {members.map((m) => (
-                  <label key={m.id} className="flex items-center gap-2 text-sm text-white/70 cursor-pointer">
+                  <label key={m.id} className="flex items-center gap-2 text-sm text-ink-2 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.attendees.includes(m.id)}
@@ -298,7 +298,7 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
           </div>
           <div className="flex gap-3">
             <button type="submit" disabled={saving}
-              className="px-5 py-2.5 rounded-lg bg-brand text-white font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
+              className="px-5 py-2.5 rounded-lg bg-brand text-on-brand font-semibold hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
               {saving && (
                 <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 12a8 8 0 018-8v0a8 8 0 018 8" />
@@ -307,7 +307,7 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
               {saving ? "Menyimpan..." : editingId ? "Simpan Perubahan" : "Simpan Catatan"}
             </button>
             <button type="button" onClick={() => setShowForm(false)}
-              className="px-5 py-2.5 rounded-lg border border-white/10 text-white/60 font-medium hover:bg-white/5 transition">
+              className="px-5 py-2.5 rounded-lg border border-line text-ink-2 font-medium hover:bg-surface-2 transition">
               Batal
             </button>
           </div>
@@ -315,7 +315,7 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
       )}
 
       {rows.length === 0 ? (
-        <div className="bg-surface rounded-xl border border-dashed border-white/20 p-16 text-center text-white/55">
+        <div className="bg-surface rounded-xl border border-dashed border-line-2 p-16 text-center text-ink-2">
           <p className="text-lg font-medium mb-1">Belum ada catatan rapat</p>
           <p className="text-sm">Buat catatan rapat dan pantau tindak lanjutnya.</p>
         </div>
@@ -327,21 +327,21 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
             const open = !!expanded[n.id];
             const project = n.project_id ? projectMap.get(n.project_id) : null;
             return (
-              <div key={n.id} className="bg-surface rounded-xl border border-white/10">
+              <div key={n.id} className="bg-surface rounded-xl border border-line">
                 <div className="flex items-center gap-4 p-4">
-                  <button onClick={() => toggleExpand(n.id)} className="p-1.5 text-white/55 hover:text-brand-ink transition" aria-label="Rincian">
+                  <button onClick={() => toggleExpand(n.id)} className="p-1.5 text-ink-2 hover:text-brand-ink transition" aria-label="Rincian">
                     <svg className={`w-5 h-5 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-white">
+                    <p className="font-medium text-ink">
                       {n.title}
                       {n.status === "archived" && (
-                        <span className="ml-2 px-2 py-0.5 rounded-full bg-white/10 text-white/50 text-xs font-medium align-middle">Diarsipkan</span>
+                        <span className="ml-2 px-2 py-0.5 rounded-full bg-surface-sunk text-ink-2 text-xs font-medium align-middle">Diarsipkan</span>
                       )}
                     </p>
-                    <p className="text-xs text-white/50">
+                    <p className="text-xs text-ink-2">
                       {formatDate(n.date)}
                       {project ? ` · ${project.name}` : ""}
                       {atts.length > 0 ? ` · ${atts.length} peserta` : ""}
@@ -349,18 +349,18 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {items.filter((it) => it.status === "pending").length > 0 && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 text-xs font-medium">
+                      <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-warn text-xs font-medium">
                         {items.filter((it) => it.status === "pending").length} tindak lanjut
                       </span>
                     )}
                     {isAdmin && (
                       <>
-                        <button onClick={() => openEdit(n)} className="p-1.5 text-white/55 hover:text-brand-ink transition" aria-label="Ubah">
+                        <button onClick={() => openEdit(n)} className="p-1.5 text-ink-2 hover:text-brand-ink transition" aria-label="Ubah">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                         </button>
-                        <button onClick={() => removeNote(n.id)} className="p-1.5 text-white/55 hover:text-red-400 transition" aria-label="Arsipkan catatan">
+                        <button onClick={() => removeNote(n.id)} className="p-1.5 text-ink-2 hover:text-bad transition" aria-label="Arsipkan catatan">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
@@ -371,28 +371,28 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
                 </div>
 
                 {open && (
-                  <div className="border-t border-white/5 px-4 py-4 space-y-4">
+                  <div className="border-t border-line-soft px-4 py-4 space-y-4">
                     {n.agenda && (
                       <div>
-                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-1">Agenda</p>
-                        <p className="text-sm text-white/60 whitespace-pre-line">{n.agenda}</p>
+                        <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider mb-1">Agenda</p>
+                        <p className="text-sm text-ink-2 whitespace-pre-line">{n.agenda}</p>
                       </div>
                     )}
                     {n.notes && (
                       <div>
-                        <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-1">Catatan</p>
-                        <p className="text-sm text-white/60 whitespace-pre-line">{n.notes}</p>
+                        <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider mb-1">Catatan</p>
+                        <p className="text-sm text-ink-2 whitespace-pre-line">{n.notes}</p>
                       </div>
                     )}
                     <div>
-                      <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-1">Peserta</p>
+                      <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider mb-1">Peserta</p>
                       <div className="flex flex-wrap gap-2">
-                        {atts.length === 0 && <span className="text-xs text-white/55">Tidak ada peserta.</span>}
+                        {atts.length === 0 && <span className="text-xs text-ink-2">Tidak ada peserta.</span>}
                         {atts.map((memberId) => {
                           const m = memberMap.get(memberId);
                           if (!m) return null;
                           return (
-                            <span key={memberId} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand/10 text-orange-400 text-xs font-medium">
+                            <span key={memberId} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand/10 text-brand-ink text-xs font-medium">
                               <span className="w-4 h-4 rounded-full bg-brand/20 text-brand-ink flex items-center justify-center text-xs font-bold">
                                 {m.name.slice(0, 1).toUpperCase()}
                               </span>
@@ -404,13 +404,13 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
                     </div>
 
                     <div>
-                      <p className="text-xs font-semibold text-white/50 uppercase tracking-wider mb-2">Tindak Lanjut</p>
-                      {items.length === 0 && <p className="text-xs text-white/55">Belum ada tindak lanjut.</p>}
+                      <p className="text-xs font-semibold text-ink-2 uppercase tracking-wider mb-2">Tindak Lanjut</p>
+                      {items.length === 0 && <p className="text-xs text-ink-2">Belum ada tindak lanjut.</p>}
                       <div className="space-y-2">
                         {items.map((it) => {
                           const assigned = it.assigned_to ? memberMap.get(it.assigned_to) : null;
                           return (
-                            <div key={it.id} className="flex items-center gap-3 bg-white/5 rounded-lg px-3 py-2">
+                            <div key={it.id} className="flex items-center gap-3 bg-surface-2 rounded-lg px-3 py-2">
                               <button
                                 onClick={() => isAdmin && toggleItem(it.id, it.status)}
                                 disabled={!isAdmin}
@@ -418,24 +418,24 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
                                 aria-label="Toggle status"
                               >
                                 {it.status === "completed" ? (
-                                  <svg className="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-5 h-5 text-ok" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                   </svg>
                                 ) : (
-                                  <svg className="w-5 h-5 text-white/55 hover:text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <svg className="w-5 h-5 text-ink-2 hover:text-ink-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                   </svg>
                                 )}
                               </button>
                               <div className="min-w-0 flex-1">
-                                <p className={`text-sm ${it.status === "completed" ? "text-white/55 line-through" : "text-white"}`}>{it.task}</p>
-                                <p className="text-xs text-white/55">
+                                <p className={`text-sm ${it.status === "completed" ? "text-ink-2 line-through" : "text-ink"}`}>{it.task}</p>
+                                <p className="text-xs text-ink-2">
                                   {assigned ? `PJ: ${assigned.name}` : "Tanpa PJ"}
                                   {it.due_date ? ` · Jatuh tempo: ${formatDate(it.due_date)}` : ""}
                                 </p>
                               </div>
                               {isAdmin && (
-                                <button onClick={() => removeItem(it.id)} className="p-1.5 text-white/55 hover:text-red-400 transition" aria-label="Hapus tindak lanjut">
+                                <button onClick={() => removeItem(it.id)} className="p-1.5 text-ink-2 hover:text-bad transition" aria-label="Hapus tindak lanjut">
                                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                   </svg>
@@ -459,7 +459,7 @@ export default function MeetingsClient({ notes, attendees, actionItems, members,
                           <input type="date" value={itemForm.due_date} onChange={(e) => setItemForm({ ...itemForm, due_date: e.target.value })}
                             className={inputCls + " text-sm"} />
                           <button onClick={() => addItem(n.id)}
-                            className="px-4 py-2 rounded-lg bg-brand text-white text-sm font-semibold hover:opacity-90 transition">
+                            className="px-4 py-2 rounded-lg bg-brand text-on-brand text-sm font-semibold hover:opacity-90 transition">
                             Tambah
                           </button>
                         </div>
