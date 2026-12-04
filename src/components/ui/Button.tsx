@@ -9,14 +9,14 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-brand text-on-brand font-bold hover:bg-brand-hover",
-  secondary: "border border-line-2 bg-surface-2 text-ink hover:bg-surface-sunk",
+  secondary: "border border-line-2 bg-surface text-ink hover:bg-surface-2",
   ghost: "text-brand-ink hover:bg-surface-2",
   danger: "bg-red-600 text-white font-bold hover:bg-red-500",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-[13px]",
-  md: "h-10 px-4 text-sm",
+  sm: "h-9 px-3 text-sm",
+  md: "h-11 px-4 text-[15px]",
 };
 
 /** Class string untuk tombol — dipakai juga oleh <Link> agar tampilannya sama. */
