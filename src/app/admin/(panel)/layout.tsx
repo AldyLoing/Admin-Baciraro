@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/utils/admin";
 import Sidebar from "@/components/admin/Sidebar";
-import SearchBar from "@/components/admin/SearchBar";
+import CommandPalette from "@/components/admin/CommandPalette";
 import Topbar from "@/components/admin/Topbar";
 import SpaceTabs from "@/components/admin/SpaceTabs";
 import BottomNav from "@/components/admin/BottomNav";
@@ -27,7 +27,7 @@ export default async function AdminPanelLayout({
       <FeedbackHost />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar name={name} role={role} avatarUrl={avatarUrl} search={<SearchBar />} />
+        <Topbar name={name} role={role} avatarUrl={avatarUrl} search={<CommandPalette />} />
         <SpaceTabs />
         <main className="flex-1 px-4 pt-4 pb-28 md:px-8 md:pt-6 md:pb-12">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
